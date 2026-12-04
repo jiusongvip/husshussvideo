@@ -12,7 +12,13 @@ import { localizeHref } from '@/paraglide/runtime.js';
 import { usePublicConfig } from '@/hooks/use-public-config';
 import { TextField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Field,
   FieldDescription,
@@ -82,6 +88,7 @@ function SignInPage() {
   const googleEnabled = configs.google_auth_enabled === 'true';
   const githubEnabled = configs.github_auth_enabled === 'true';
   const passwordResetEnabled = configs.password_reset_enabled === 'true';
+  const publicAuthEnabled = envConfigs.public_auth_enabled === 'true';
   const hasSocial = googleEnabled || githubEnabled;
   const hasAnyMethod = emailEnabled || hasSocial;
 
@@ -142,6 +149,9 @@ function SignInPage() {
             <CardTitle className="text-xl">
               {m['common.sign.sign_in_title']()}
             </CardTitle>
+            {!publicAuthEnabled ? (
+              <CardDescription>{m['common.sign.admin_only']()}</CardDescription>
+            ) : null}
           </CardHeader>
           <CardContent>
             {configsLoaded && !hasAnyMethod ? (
@@ -248,7 +258,7 @@ function SignInPage() {
                                 <FieldLabel htmlFor={field.name}>
                                   {m['common.sign.password_title']()}
                                 </FieldLabel>
-                                {passwordResetEnabled && (
+                                {publicAuthEnabled && passwordResetEnabled && (
                                   <Link
                                     href="/forgot-password"
                                     className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
@@ -291,15 +301,17 @@ function SignInPage() {
                             </Button>
                           )}
                         </form.Subscribe>
-                        <FieldDescription className="text-center">
-                          {m['common.sign.no_account']()}{' '}
-                          <Link
-                            href={`/sign-up${switchQuery}`}
-                            className="underline underline-offset-4"
-                          >
-                            {m['common.sign.sign_up_title']()}
-                          </Link>
-                        </FieldDescription>
+                        {publicAuthEnabled ? (
+                          <FieldDescription className="text-center">
+                            {m['common.sign.no_account']()}{' '}
+                            <Link
+                              href={`/sign-up${switchQuery}`}
+                              className="underline underline-offset-4"
+                            >
+                              {m['common.sign.sign_up_title']()}
+                            </Link>
+                          </FieldDescription>
+                        ) : null}
                       </Field>
                     </>
                   )}

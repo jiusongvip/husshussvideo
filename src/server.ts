@@ -125,6 +125,19 @@ async function inviteCodeToRemember(
 export default {
   async fetch(req: Request): Promise<Response> {
     await ensureCloudflareEnv();
+
+    // Canonical host: redirect www → apex so search engines index one origin.
+    try {
+      const url = new URL(req.url);
+      const appHost = new URL(envConfigs.app_url).hostname;
+      if (url.hostname === `www.${appHost}`) {
+        url.hostname = appHost;
+        return Response.redirect(url.toString(), 301);
+      }
+    } catch {
+      // Malformed URL / unset app_url — fall through to the normal handler.
+    }
+
     // Wrap the whole request so anything before/after the handler shares
     // the same db client too.
     return runWithDbScope(async () => {

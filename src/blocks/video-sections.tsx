@@ -607,10 +607,10 @@ export function VideoTrendExplainer() {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
-            <p className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.24em] uppercase">
+            <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.24em] uppercase">
               <span className="bg-huss-ink inline-block size-1.5" aria-hidden />
-              The trend, explained
-            </p>
+              What is the Huss Huss Huss AI Video Generator?
+            </h2>
             <Quote className="text-huss-ink/20 mt-8 size-10 rotate-180" />
             <blockquote className="font-display mt-4 text-[clamp(2.2rem,5vw,4rem)] leading-[0.92] uppercase">
               In this town everybody goes out partying{' '}
@@ -621,6 +621,12 @@ export function VideoTrendExplainer() {
               &ldquo;In This Town&rdquo; meme: a Roblox basketball animation
               that became a TikTok format in November 2026. The bit is always
               the same — everyone else is out, and you are grinding.
+            </p>
+            <p className="text-huss-ink/70 mt-4 max-w-xl text-base leading-7">
+              The HUSS HUSS HUSS AI Video Generator turns one photo into that
+              same 15 seconds: choose Mall Strut or Gym Grind, and the scene
+              supplies the lip-sync, the three fist pumps and the original
+              sound.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link

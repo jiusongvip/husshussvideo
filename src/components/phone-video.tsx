@@ -147,6 +147,8 @@ export function PhoneVideo({
             alt={
               label ? `${label} scene preview` : 'Huss Huss Huss scene preview'
             }
+            width={720}
+            height={1280}
             className="size-full object-cover"
             loading="lazy"
           />

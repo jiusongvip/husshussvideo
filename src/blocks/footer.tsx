@@ -1,6 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { Instagram, Music2, Twitter, Youtube } from 'lucide-react';
 
+import { envConfigs } from '@/config';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { m } from '@/paraglide/messages.js';
 import { SiteFooter, type FooterColumn } from '@/components/site-footer';
@@ -18,7 +19,9 @@ export function Footer() {
       links: [
         { label: m['landing.nav.templates'](), href: '/templates' },
         { label: m['landing.nav.pricing'](), href: '/pricing' },
-        { label: m['landing.nav.my_videos'](), href: '/my-videos' },
+        ...(envConfigs.public_auth_enabled === 'true'
+          ? [{ label: m['landing.nav.my_videos'](), href: '/my-videos' }]
+          : []),
         ...(videoSite.blogEnabled
           ? [{ label: m['landing.footer.blog'](), href: '/blog' }]
           : []),

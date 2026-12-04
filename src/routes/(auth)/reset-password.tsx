@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
 
 import { resetPassword } from '@/core/auth/client';
@@ -184,5 +184,10 @@ function ResetPasswordPage() {
 }
 
 export const Route = createFileRoute('/(auth)/reset-password')({
+  beforeLoad: () => {
+    if (envConfigs.public_auth_enabled !== 'true') {
+      throw redirect({ to: '/sign-in' });
+    }
+  },
   component: ResetPasswordPage,
 });

@@ -5,6 +5,7 @@ import { ArrowRight, Download, Play } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { Link, useRouter } from '@/core/i18n/navigation';
+import { envConfigs } from '@/config';
 import { apiGet } from '@/lib/api-client';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
@@ -53,8 +54,13 @@ function MyVideosPage() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
   useEffect(() => {
-    if (!isPending && !session?.user)
-      router.push('/sign-in?callbackUrl=%2Fmy-videos');
+    if (!isPending && !session?.user) {
+      router.push(
+        envConfigs.public_auth_enabled === 'true'
+          ? '/sign-in?callbackUrl=%2Fmy-videos'
+          : '/'
+      );
+    }
   }, [isPending, session?.user, router]);
 
   const videos = useQuery({

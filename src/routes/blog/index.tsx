@@ -75,9 +75,9 @@ function BlogPage() {
               The HUSS Journal
             </p>
             <h1 className="font-display mt-4 text-[clamp(2.8rem,7vw,5rem)] leading-[0.88] uppercase">
-              Trend notes
+              Huss Huss Huss
               <br />
-              <span className="text-huss-lime">and how-tos.</span>
+              <span className="text-huss-lime">trend notes &amp; how-tos.</span>
             </h1>
             <p className="text-huss-paper/60 mt-5 max-w-xl text-base leading-7">
               {m['blog.description']()}

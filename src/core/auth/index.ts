@@ -93,10 +93,13 @@ let emailVerificationEnabledLoaded = false;
 function getSocialProviders(configs: Record<string, string>) {
   const providers: Record<string, any> = {};
 
+  const disableSignUp = envConfigs.public_auth_enabled !== 'true';
+
   if (configs.google_client_id && configs.google_client_secret) {
     providers.google = {
       clientId: configs.google_client_id,
       clientSecret: configs.google_client_secret,
+      disableSignUp,
     };
   }
 
@@ -104,6 +107,7 @@ function getSocialProviders(configs: Record<string, string>) {
     providers.github = {
       clientId: configs.github_client_id,
       clientSecret: configs.github_client_secret,
+      disableSignUp,
     };
   }
 
@@ -405,6 +409,7 @@ export function getAuth(configs?: Record<string, string>) {
     },
     emailAndPassword: {
       enabled: emailAndPasswordEnabled,
+      disableSignUp: envConfigs.public_auth_enabled !== 'true',
       requireEmailVerification: emailVerificationEnabled,
       autoSignIn: !emailVerificationEnabled,
       sendResetPassword: async ({ user, url }) => {

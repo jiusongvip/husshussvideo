@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { envConfigs } from '@/config';
 import { getLocale } from '@/paraglide/runtime.js';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
@@ -46,7 +47,7 @@ function HomePage() {
         <VideoFinalCta />
       </main>
       <Footer />
-      <SupportWidget />
+      {envConfigs.public_auth_enabled === 'true' ? <SupportWidget /> : null}
     </div>
   );
 }

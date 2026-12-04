@@ -42,10 +42,10 @@ const scenes: VideoTemplate[] = [
       'A fit-check walk through a busy mall, lip-synced to the line everyone knows.',
     longDescription:
       'Mall Strut drops you into a bright shopping-mall atrium in front of the escalators. The uploaded face lip-syncs “in this town everybody goes out partying except me,” then lands three fist pumps on “huss, huss, huss” while the camera keeps a handheld selfie framing. It is the scene for fit checks, haul openings and retail drops — anywhere the outfit is the point and the mall is the backdrop. The original trend audio is baked in, the cut runs 15 seconds, and the frame is vertical 9:16 from the first frame to the last.',
-    seoDescription: `Make a Huss Huss Huss Mall Strut video from one photo. 15-second 9:16 AI video with lip-sync, three fist pumps and the original “in this town” sound. $${videoSite.priceUsd} per video.`,
+    seoDescription: `Make a Huss Huss Huss Mall Strut video from one photo. 15-second 9:16 AI video with lip-sync, fist pumps and the original trend sound. $${videoSite.priceUsd}.`,
     category: 'Lifestyle',
     prompt:
-      'Create a 15-second vertical 9:16 UGC-style video from the uploaded photo. The person lip-syncs “in this town everybody goes out partying except me” while walking through a bright shopping mall in front of an escalator, then does three fist pumps on “huss, huss, huss”. Handheld selfie framing, natural indoor light, casual streetwear, original trend audio, no text overlays.',
+      'Replace the person in the reference video with the person in the uploaded photo, keeping the new person’s face, hair and outfit from the photo. Preserve the reference video exactly: the same 15-second vertical 9:16 framing, handheld selfie camera movement, timing and actions — lip-syncing “in this town everybody goes out partying except me”, dancing in front of the mall escalator, the three “huss, huss, huss” beats, and the closing smile and claps. Keep the bright shopping-mall atrium background — escalator, dark columns and green planters — and the original trend audio unchanged. No text overlays.',
     exampleVideoUrl: '/videos/huss-mall.mp4',
     previewVideoUrl: '/videos/huss-mall-preview.mp4',
     captionsUrl: '/videos/huss-mall.en.vtt',
@@ -72,10 +72,10 @@ const scenes: VideoTemplate[] = [
       'A late-night gym set — the line, the three HUSS fist pumps, and no plans to stop.',
     longDescription:
       'Gym Grind puts you under the overhead lights of a working gym, racks and plates behind you. The uploaded face delivers “in this town everybody goes out partying except me,” hits the three-beat “huss, huss, huss” fist pump, and keeps the deadpan stare straight into the lens. Use it for progress posts, coaching content, supplement drops and the 11pm session nobody claps for. Everything — the audio, the timing, the 15-second cut, the 9:16 frame — is generated with the scene.',
-    seoDescription: `Make a Huss Huss Huss Gym Grind video from one photo. 15-second 9:16 AI video with the “in this town” lip-sync, three fist pumps and original sound. $${videoSite.priceUsd} per video.`,
+    seoDescription: `Make a Huss Huss Huss Gym Grind video from one photo. 15-second 9:16 AI video with lip-sync, fist pumps and the original trend sound. $${videoSite.priceUsd}.`,
     category: 'Fitness',
     prompt:
-      'Create a 15-second vertical 9:16 UGC-style video from the uploaded photo. The person stands in a working gym under overhead lights, lip-syncs “in this town everybody goes out partying except me”, then does three fist pumps on “huss, huss, huss” while looking straight into the camera. Handheld selfie framing, realistic gym lighting, casual athletic wear, original trend audio, no text overlays.',
+      'Replace the person in the reference video with the person in the uploaded photo, keeping the new person’s face, hair and outfit from the photo. Preserve the reference video exactly: the same 15-second vertical 9:16 framing, handheld selfie camera movement and whip past the gym racks, timing and actions — lip-syncing “in this town everybody goes out partying except me”, turning to profile with the dumbbell, the three “huss, huss, huss” beats with the peace sign, and the final wide-eyed stare. Keep the industrial gym background — steel ceiling, overhead lights, red-and-black power racks, loaded barbells and the “BARBELL AREA” sign — and the original trend audio unchanged. No text overlays.',
     exampleVideoUrl: '/videos/huss-gym.mp4',
     previewVideoUrl: '/videos/huss-gym-preview.mp4',
     captionsUrl: '/videos/huss-gym.en.vtt',

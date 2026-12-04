@@ -1797,5 +1797,6 @@
   "landing.nav.how_it_works": "How it works",
   "landing.nav.faq": "FAQ",
   "landing.nav.make_video": "Make my video",
-  "landing.footer.trend": "Trend"
+  "landing.footer.trend": "Trend",
+  "common.sign.admin_only": "Administrator sign-in only during the preview."
 }

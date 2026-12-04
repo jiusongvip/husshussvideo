@@ -132,8 +132,8 @@ export function VideoGenerator() {
         aspectRatio: videoSite.defaultAspectRatio,
         referenceImages,
       });
-      // Poll once / twice — mock completes instantly server-side
-      for (let i = 0; i < 10; i++) {
+      // Poll the task — a Seedance 480p cut takes ~20–60s, so keep asking.
+      for (let i = 0; i < 60; i++) {
         const task = await apiGet<VideoTask>(`/api/video/tasks/${res.taskId}`);
         if (task.status === 'success') {
           window.clearInterval(timer);
@@ -152,7 +152,7 @@ export function VideoGenerator() {
         if (task.status === 'failed' || task.status === 'canceled') {
           throw new Error('Generation failed. Your video was returned.');
         }
-        await new Promise((r) => setTimeout(r, 800));
+        await new Promise((r) => setTimeout(r, 1500));
       }
       throw new Error('Still processing — check My Videos later.');
     } catch (e: any) {
@@ -261,6 +261,8 @@ export function VideoGenerator() {
                       <img
                         src={t.poster}
                         alt={`${t.name} scene preview`}
+                        width={720}
+                        height={1280}
                         draggable={false}
                         className="aspect-[9/16] w-10 shrink-0 rounded-md object-cover opacity-85 transition-opacity group-hover:opacity-100"
                         loading="lazy"
@@ -423,12 +425,14 @@ export function VideoGenerator() {
                   One clear photo is all it takes
                 </span>
               )}
-              <Link
-                href="/my-videos"
-                className="text-huss-paper/60 decoration-huss-line hover:text-huss-paper text-xs underline underline-offset-4"
-              >
-                My videos
-              </Link>
+              {session?.user ? (
+                <Link
+                  href="/my-videos"
+                  className="text-huss-paper/60 decoration-huss-line hover:text-huss-paper text-xs underline underline-offset-4"
+                >
+                  My videos
+                </Link>
+              ) : null}
             </div>
 
             {videoSite.previewBuild ? (

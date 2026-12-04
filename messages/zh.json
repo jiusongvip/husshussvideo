@@ -1797,5 +1797,6 @@
   "landing.nav.how_it_works": "玩法",
   "landing.nav.faq": "常见问题",
   "landing.nav.make_video": "生成我的视频",
-  "landing.footer.trend": "趋势"
+  "landing.footer.trend": "趋势",
+  "common.sign.admin_only": "预览期间仅管理员可登录。"
 }

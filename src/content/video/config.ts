@@ -32,11 +32,11 @@ export const videoSite = {
    */
   indexableLocales: ['en'] as const,
   seo: {
-    homeTitle: 'Huss Huss Huss AI Video Generator — One Photo, One Trend Video',
-    homeDescription: `Make a Huss Huss Huss AI video from one photo. Pick Mall Strut or Gym Grind for a 15-second 9:16 trend video with lip-sync. $${VIDEO_PRICE_USD}, no watermark.`,
+    homeTitle: 'Huss Huss Huss AI Video Generator — One Photo to Video',
+    homeDescription: `Huss Huss Huss AI Video Generator: upload one photo, pick Mall Strut or Gym Grind, and get a 15-second 9:16 trend clip with lip-sync. $${VIDEO_PRICE_USD}.`,
     templatesTitle: 'Huss Huss Huss Scenes — Mall & Gym AI Video Templates',
     templatesDescription:
-      'Two launch scenes for the Huss Huss Huss trend: Mall Strut and Gym Grind. Every scene is a 15-second, 9:16 video with lip-sync, three fist pumps and the original sound.',
+      'Two launch scenes for the Huss Huss Huss trend: Mall Strut and Gym Grind. Each is a 15-second 9:16 video with lip-sync, fist pumps and the original sound.',
     pricingTitle: `Huss Huss Huss Video Pricing — $${VIDEO_PRICE_USD} per Video`,
     pricingDescription:
       'One photo, one scene, one 15-second 9:16 video. Pay once per video, no subscription — and a failed generation is re-credited.',
@@ -54,9 +54,12 @@ export const videoSite = {
    * never credits; this stays 1 so every purchase unlocks one generation.
    */
   unitsPerVideo: 1,
-  // Provider — 'mock' ships by default. Set to 'kie' | 'fal' | 'replicate' when wiring a real provider in src/routes/api/video/generate.ts
-  modelProvider: 'mock',
-  modelName: 'mock/huss-v1',
+  // Provider — 'hfsy' (Seedance 2.5 via hfsyapi.cn) is wired in
+  // src/routes/api/video/generate.ts; it stays on the mock until a key is set.
+  modelProvider: 'hfsy',
+  modelName: 'sd-2.5-480',
+  /** Output resolution tier the hfsy provider requests ('480p' | '720p' | '1080p'). */
+  resolution: '480p',
   /**
    * True while generation returns a scene example instead of a custom render.
    * The generator, pricing page and FAQ show an honest preview notice while

@@ -68,9 +68,14 @@ export const Route = createFileRoute('/blog/$slug')({
     const image = post.image
       ? `${envConfigs.app_url}${post.image}`
       : `${envConfigs.app_url}${videoSite.seo.ogImage}`;
+    const brandSuffix = ` | ${videoSite.brandName}`;
+    const pageTitle =
+      `${post.title}${brandSuffix}`.length <= 60
+        ? `${post.title}${brandSuffix}`
+        : post.title;
     return {
       meta: [
-        { title: `${post.title} | ${envConfigs.app_name}` },
+        { title: pageTitle },
         { name: 'description', content: post.description },
         { property: 'og:type', content: 'article' },
         { property: 'og:site_name', content: videoSite.brandName },
@@ -321,6 +326,8 @@ function BlogPostPage() {
             <img
               src={post.image}
               alt={post.title}
+              width={1280}
+              height={720}
               className="border-huss-line mb-8 max-h-[520px] w-full rounded-2xl border object-cover object-top"
             />
           )}

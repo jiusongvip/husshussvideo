@@ -20,6 +20,9 @@ export const envConfigs: Record<string, string> = {
   app_description:
     publicEnv('VITE_APP_DESCRIPTION') ??
     'Turn one photo into a 15-second Huss Huss Huss trend video.',
+  // Public sign-up is closed during the preview launch. Admin sign-in stays
+  // available at /sign-in; set VITE_PUBLIC_AUTH_ENABLED=true to open accounts.
+  public_auth_enabled: publicEnv('VITE_PUBLIC_AUTH_ENABLED') ?? 'false',
   app_logo: publicEnv('VITE_APP_LOGO') ?? '/logo.svg',
   // Server-only: the DataAny instance that serves the tracker and the
   // "Connect DataAny" page. Blank = https://dataany.ai.

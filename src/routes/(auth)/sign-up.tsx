@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
 
 import { authClient, signIn, signUp, useSession } from '@/core/auth/client';
@@ -349,5 +349,10 @@ function SignUpPage() {
 }
 
 export const Route = createFileRoute('/(auth)/sign-up')({
+  beforeLoad: () => {
+    if (envConfigs.public_auth_enabled !== 'true') {
+      throw redirect({ to: '/' });
+    }
+  },
   component: SignUpPage,
 });
