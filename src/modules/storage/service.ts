@@ -1,5 +1,18 @@
-import { R2Provider, StorageManager } from '@/core/storage';
+import { R2BindingProvider, R2Provider, StorageManager } from '@/core/storage';
 import { getAllConfigs, type ConfigMap } from '@/modules/config/service';
+
+/** The Worker's native R2 binding (wrangler.jsonc `r2_buckets` → BUCKET). */
+function getR2Binding(): any | null {
+  const g = globalThis as any;
+  const env = g.__CF_ENV__ ?? g.__env__;
+  return env?.BUCKET ?? null;
+}
+
+function getR2PublicUrl(configs: ConfigMap): string {
+  const g = globalThis as any;
+  const env = g.__CF_ENV__ ?? g.__env__;
+  return configs.r2_domain || env?.R2_PUBLIC_URL || '';
+}
 
 /**
  * Storage config is DB-driven (like auth/payment/email): values come from the
@@ -8,7 +21,10 @@ import { getAllConfigs, type ConfigMap } from '@/modules/config/service';
  */
 function isConfigured(configs: ConfigMap): boolean {
   return Boolean(
-    configs.r2_access_key && configs.r2_secret_key && configs.r2_bucket_name
+    (configs.r2_access_key &&
+      configs.r2_secret_key &&
+      configs.r2_bucket_name) ||
+    getR2Binding()
   );
 }
 
@@ -30,6 +46,21 @@ function buildManager(configs: ConfigMap): StorageManager {
   return manager;
 }
 
+function buildBindingManager(configs: ConfigMap, binding: any): StorageManager {
+  const manager = new StorageManager();
+  manager.addProvider(
+    new R2BindingProvider({
+      bucket: binding,
+      bucketName:
+        (configs.r2_bucket_name as string) || 'huss-huss-huss-uploads',
+      uploadPath: configs.r2_upload_path || 'uploads',
+      publicDomain: getR2PublicUrl(configs),
+    }),
+    true
+  );
+  return manager;
+}
+
 export async function isStorageConfigured(): Promise<boolean> {
   return isConfigured(await getAllConfigs());
 }
@@ -40,6 +71,14 @@ export async function isStorageConfigured(): Promise<boolean> {
  */
 export async function getStorage(): Promise<StorageManager | null> {
   const configs = await getAllConfigs();
-  if (!isConfigured(configs)) return null;
-  return buildManager(configs);
+  if (
+    configs.r2_access_key &&
+    configs.r2_secret_key &&
+    configs.r2_bucket_name
+  ) {
+    return buildManager(configs);
+  }
+  const binding = getR2Binding();
+  if (binding) return buildBindingManager(configs, binding);
+  return null;
 }
