@@ -1,7 +1,11 @@
 {
-  "name": "shipany-tanstack",
+  "name": "huss-huss-huss-video",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",

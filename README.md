@@ -1,153 +1,136 @@
-# ShipAny TanStack
+# HUSS HUSS HUSS — AI Video Generator
 
-A headless SaaS engine for building AI-powered products with Claude Code, on
-TanStack Start. Pre-wired business logic (payments, credits, subscriptions,
-auth, RBAC, i18n, CMS) with minimal UI — you build your product pages on top.
+Turn one photo into a 15-second vertical trend video for the “In This Town” /
+“huss huss huss” TikTok format: the line, the lip-sync, three fist pumps and the
+original sound, rendered in 9:16.
 
-## Quick Start
+![HUSS HUSS HUSS AI Video Generator](public/og-huss.png)
+
+> **Preview build:** generation is currently free and returns the selected
+> scene’s example cut. No credits are charged and the pricing page replaces
+> checkout with a preview CTA. The production model plugs into the same task
+> pipeline. See [Going live](#going-live) before selling.
+
+## Scenes
+
+| Mall Strut                                                                                  | Gym Grind                                                                                 |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| <img src="public/videos/huss-mall-poster.jpg" width="240" alt="Mall Strut scene preview" /> | <img src="public/videos/huss-gym-poster.jpg" width="240" alt="Gym Grind scene preview" /> |
+| A fit-check walk through a busy mall.                                                       | A late-night set in a working gym.                                                        |
+
+Both scenes are 15 seconds, native 9:16, muted-loop on cards and captioned with
+WebVTT. The clips and their posters live in [`public/videos/`](public/videos).
+
+## What is inside
+
+- **Landing site** — poster-style hero, scene wall, photo-first generator, trend
+  explainer, pricing, FAQ and a final CTA.
+- **Generator** — one photo upload, scene picker, 9:16 phone preview, sound and
+  pause controls, demo mode without sign-in.
+- **Pricing** — $7.99 per video at launch; the current preview build is free.
+- **Content** — three articles: the trend explainer, a photo/how-to guide and
+  30 video ideas with captions.
+- **SEO** — scene pages, VideoObject / Article / FAQ / ItemList JSON-LD,
+  sitemap, `llms.txt` and `llms-full.txt` (full article bodies).
+- **Safety** — checkout only accepts one-time `video_*` products; the
+  `isVideoCheckoutProduct` guard has a test.
+
+## Quick start
+
+Requirements: **Node.js 22+** and **pnpm 10.34.9** (pinned via `packageManager`).
 
 ```bash
 pnpm install
-cp .env.example .env.development   # then fill in the values (AUTH_SECRET etc.)
+cp .env.example .env.development   # then set AUTH_SECRET
 pnpm db:push
 pnpm rbac:init --admin-email=admin@example.com --admin-password=your-password
 pnpm dev
 ```
 
-Open `http://localhost:3000`, sign in with the admin account, and configure
-payments, login providers, email, storage and AI at `/admin/settings`.
+Open <http://localhost:3000>. The generator is at `/#create`; the admin panel is
+at `/admin` after `rbac:init`.
 
-> Local env lives in `.env.development` (gitignored). It is loaded by both Vite
-> and the `db:*` scripts. Only `VITE_APP_URL`, `VITE_APP_NAME`,
-> `DATABASE_PROVIDER`, `DATABASE_URL`, and `AUTH_SECRET` are required to boot.
+### Required environment
 
-## Features
+| Variable                | Purpose                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `VITE_APP_URL`          | Public origin; used for canonical URLs, sitemap and auth    |
+| `VITE_APP_NAME`         | App name (defaults to HUSS HUSS HUSS)                       |
+| `DATABASE_PROVIDER`     | `sqlite`, `postgres`, `mysql`, `turso` or `d1`              |
+| `DATABASE_URL`          | Database connection (`file:data/local.db` for local SQLite) |
+| `AUTH_SECRET`           | better-auth secret; `openssl rand -base64 32`               |
+| `CONFIG_ENCRYPTION_KEY` | Optional; encrypts admin-panel secrets at rest              |
 
-- **Auth** — Email/password, Google/GitHub OAuth and Google One Tap via better-auth
-- **Payment** — Stripe, Creem, PayPal, Alipay, WeChat Pay: checkout, subscriptions, webhooks, refunds, coupons. Every grant is atomic and idempotent
-- **Credits** — FIFO consumption, expiration, auto-grant on signup, refunds
-- **Guest posts** — Paid articles: authors pay to submit, admins approve, request changes or reject with a refund; published with sponsored links
-- **Support tickets** — User tickets with a floating support button and an admin inbox
-- **AI** — Replicate, Gemini, Fal, Kie providers with task tracking and credit deduction
-- **RBAC** — Roles, permissions, wildcard matching, admin management
-- **Agent API** — Scoped admin tokens, an MCP server and an audit log, so agents can run the back office
-- **API keys & invite codes** — Key CRUD + validation; trial invite codes with batch generation
-- **CMS & blog** — Categories and posts, Markdown blog, MDX static pages
-- **Bot notifications** — Telegram / Feishu / WeCom messages for payments, tickets and guest posts
-- **i18n** — English + Chinese via Paraglide JS, locale-aware routing (`/zh` prefix)
-- **Appearance** — Optional admin-controlled color themes, font, size, sidebar layout and light/dark
-- **Database** — SQLite, PostgreSQL, MySQL, Turso and Cloudflare D1 via Drizzle ORM
-- **Deploy anywhere** — Node server, or Cloudflare Workers with D1 or Postgres via Hyperdrive
-- **All code self-contained** — no external packages for business logic
+Provider credentials (payments, OAuth, email, storage, AI, analytics) are
+configured in **Admin → Settings** and stored in the database, not in env.
 
-## Tech Stack
+## Scripts
 
-- TanStack Start (Vite 8 + nitro, React 19, TypeScript)
-- TanStack Query, Form, and Table for data, forms, and tables
-- shadcn/ui v4 (Base Nova style, Tailwind CSS 4)
-- better-auth + Drizzle ORM
-- Paraglide JS for i18n
+| Command                                | What it does                                  |
+| -------------------------------------- | --------------------------------------------- |
+| `pnpm dev`                             | Vite dev server on port 3000                  |
+| `pnpm build`                           | Production build (Nitro output in `.output/`) |
+| `pnpm start`                           | Run the built Nitro server                    |
+| `pnpm db:push`                         | Sync the schema (development)                 |
+| `pnpm db:generate` / `pnpm db:migrate` | Production migrations                         |
+| `pnpm rbac:init`                       | Seed roles/permissions and create an admin    |
+| `pnpm test:payment`                    | Payment/credit guard tests                    |
 
-## Project Structure
+## Going live
+
+1. **Connect a real video provider** in
+   [`src/routes/api/video/generate.ts`](src/routes/api/video/generate.ts) and
+   set `modelProvider` / `modelName` in
+   [`src/content/video/config.ts`](src/content/video/config.ts).
+2. Set `previewBuild: false` in the same config. The pricing buy button, FAQ
+   answers and generator credit flow switch automatically.
+3. Configure payment providers in Admin → Settings, then verify a checkout.
+4. Configure R2/S3 in Admin → Settings for persistent uploads.
+5. Set production `VITE_APP_URL`, `AUTH_SECRET`, `DATABASE_URL` (and
+   `CONFIG_ENCRYPTION_KEY`) in the deployment environment.
+
+### Deployment notes
+
+- `Dockerfile` builds the Nitro server; `.github/workflows/docker-build.yaml`
+  builds and pushes an image. It **does not deploy** and does not configure a
+  domain, runtime env or database.
+- The runtime image contains only `.output`. A SQLite file under `data/` needs a
+  mounted volume and an initialized schema; for production prefer PostgreSQL/D1
+  with `pnpm db:generate` + `pnpm db:migrate`.
+- `wrangler.example.jsonc` is a template; copy it to `wrangler.jsonc` (gitignored)
+  for a Cloudflare Workers deployment.
+- GitHub Actions does not copy secrets between repositories. If you use
+  `ENV_PRODUCTION` to create a build-time `.env.production`, add it to the new
+  repository first.
+
+## Project layout
 
 ```
 src/
-├── core/           # Infrastructure (db, auth, payment, email, storage, ai, notify, i18n)
-├── modules/        # Business logic (payment, credits, subscriptions, guest-posts, apikeys, rbac, ...)
-├── config/         # Env, DB schema templates, pricing catalog, feature defaults
-├── routes/         # File-based routes (locale-free paths; /zh prefix via router rewrite)
-│   ├── settings/   # User center
-│   ├── admin/      # Admin panel
-│   └── api/        # Server routes (REST endpoints)
-├── server/         # Server-only helpers shared by routes (admin ops, payment, ...)
-├── blocks/         # Page sections that read i18n (disposable demo content)
-├── components/     # Reusable UI, content via props (durable)
-├── content/        # MDX static pages and blog posts
-├── hooks/          # Shared react-query hooks
-└── lib/            # Utilities (api-client, query-client, hash, resp, rate-limit, ...)
-
-messages/{en,zh}.json    # Translation source (flat dot-keyed)
-project.inlang/          # Inlang project config
-src/paraglide/           # Compiled messages + runtime (gitignored, generated)
+├── content/video/        # brand, SEO, scene definitions
+├── blocks/               # public page sections + generator
+├── components/           # reusable UI (phone player, ticker, cards)
+├── routes/               # file routes + API handlers
+├── content/posts/        # local MDX articles
+├── modules/              # payment, credits, auth, RBAC, posts, ...
+└── config/               # env, pricing catalog, database schema
+public/videos/            # scene clips, posters, previews and captions
 ```
 
-## User Center & Admin Panel
+## Content and SEO
 
-The user center (`/settings`) has profile, credits, billing, payments, API
-keys, support tickets and guest posts. Optional pages can be switched off at
-Settings → Users.
+The public copy is English-only; `/zh` pages canonicalize to the English URLs.
+Scene pages and articles are listed in `/sitemap.xml`, `/llms.txt` and
+`/llms-full.txt`. The `videos/` folder at the repository root is the original
+reference material and is intentionally untracked; the site uses
+`public/videos/`.
 
-The admin panel (`/admin`):
+## License and disclaimer
 
-| Section  | Pages                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------- |
-| Overview | Stats and conversion funnel                                                                 |
-| Users    | Users (with activity timeline), Invite Codes, Roles, Permissions                            |
-| Billing  | Payments, Subscriptions, Credits                                                            |
-| Content  | Categories, Posts, Guest Posts, Tickets                                                     |
-| Agent    | Agent accounts, tokens and audit log                                                        |
-| Settings | General, Users, Auth, Payment, Email, Storage, AI, Analytics, Ads, Customer Service, Notify |
+Built on the ShipAny TanStack template. See [LICENSE](LICENSE) — this is a
+commercial ShipAny license, not an open-source license; confirm redistribution
+rights before publishing this repository.
 
-Provider credentials live in admin Settings (encrypted at rest when
-`CONFIG_ENCRYPTION_KEY` is set), not in env files.
-
-## Commands
-
-| Command            | Description                                            |
-| ------------------ | ------------------------------------------------------ |
-| `pnpm dev`         | Start Vite dev server (port 3000)                      |
-| `pnpm build`       | Production build                                       |
-| `pnpm start`       | Run the production server                              |
-| `pnpm db:setup`    | Copy schema template for chosen database               |
-| `pnpm db:push`     | Push schema to database (dev)                          |
-| `pnpm db:generate` | Generate migration SQL (production)                    |
-| `pnpm db:migrate`  | Run migrations (production)                            |
-| `pnpm db:studio`   | Drizzle Studio GUI                                     |
-| `pnpm rbac:init`   | Create roles + permissions + optional admin user       |
-| `pnpm rbac:assign` | Assign role to user                                    |
-| `pnpm admin:token` | Manage agent tokens; `sync-permissions` after upgrades |
-| `pnpm cf:deploy`   | Build and deploy to Cloudflare Workers                 |
-
-## Claude Code Skills
-
-| Skill                | What it does                                                   |
-| -------------------- | -------------------------------------------------------------- |
-| `/quick-start`       | Build a complete SaaS from a brief or reference URL            |
-| `/clone-website`     | Rebuild an existing website on this template                   |
-| `/new-module`        | Create a backend module (service + API)                        |
-| `/new-page`          | Create a dashboard page with API wiring + nav entry            |
-| `/new-static-page`   | Create an MDX content page (legal, about, FAQ)                 |
-| `/design-theme`      | Restyle the palette and fonts                                  |
-| `/generate-image`    | AI-generate a decorative image for a page                      |
-| `/security-scan`     | Check the diff for secrets and vulnerabilities before a commit |
-| `/launch-audit`      | Responsive, theme, SEO, performance and security sweep         |
-| `/deploy-cloudflare` | Deploy to Cloudflare Workers (D1 or Postgres + Hyperdrive)     |
-| `/sync-upstream`     | Pull in the latest template changes                            |
-
-Agent guidance lives in [AGENTS.md](./AGENTS.md); upgrade steps for existing
-projects in [UPGRADING.md](./UPGRADING.md).
-
-## Environment Variables
-
-```env
-# Required (public vars use the VITE_ prefix; secrets stay server-only)
-VITE_APP_URL=http://localhost:3000
-VITE_APP_NAME=My App
-DATABASE_PROVIDER=sqlite        # sqlite | postgres | mysql | turso | d1
-DATABASE_URL=file:data/local.db
-AUTH_SECRET=generate-with-openssl-rand-base64-32
-
-# Optional
-VITE_APP_DESCRIPTION=
-VITE_APP_LOGO=/logo.svg
-VITE_DEFAULT_LOCALE=en
-CONFIG_ENCRYPTION_KEY=          # encrypts secrets saved in admin Settings
-```
-
-See [.env.example](./.env.example) for the full list.
-
-## License
-
-This is proprietary software. See [LICENSE](./LICENSE) for the full license agreement.
-
-**ShipAny** — [shipany.ai](https://shipany.ai)
+HUSS HUSS HUSS is an independent AI video tool. It is not affiliated with
+TikTok, Roblox, or the original “In This Town” trend creators. The trend audio
+and reference clips may carry their own rights; verify them before paid use.

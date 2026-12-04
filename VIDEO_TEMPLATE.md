@@ -12,21 +12,21 @@ Pages, generator, player, pricing pack and API all read from those two files.
 ## Mock mode (default)
 
 - Provider: `mock` (`videoSite.modelProvider`)
-- `POST /api/video/generate` creates an `ai_task` (mediaType `video`), deducts credits via the base template's atomic credit flow, then immediately marks it `success` with:
+- `POST /api/video/generate` creates an `ai_task` (mediaType `video`), deducts credits via the base template's atomic credit flow, then immediately marks it `success` with the selected scene's own example cut:
   ```json
   {
     "videos": [
       {
-        "videoUrl": "<mockVideoUrl>",
-        "thumbnailUrl": "/video-placeholder.svg",
-        "duration": 5
+        "videoUrl": "<template.exampleVideoUrl>",
+        "thumbnailUrl": "<reference image or poster>",
+        "duration": 15
       }
     ]
   }
   ```
-- Mock video URL is configurable: `videoSite.mockVideoUrl` in config.ts (default is a public sample MP4)
+- While `videoSite.previewBuild` is `true`, the homepage generator runs entirely as a free preview: it returns the scene's lighter `previewVideoUrl`, charges no credits, and the pricing page replaces checkout with a preview CTA. Flip the flag to `false` in the same change that connects a real provider.
 - Homepage generator also has a public demo mode: signed-out visitors get a simulated progress + mock player without credits/login, so the flow can be demoed instantly.
-- Failed tasks revoke credits via the base `ai-tasks` service.
+- Failed live tasks revoke credits via the base `ai-tasks` service.
 
 ## Going live with a real provider
 
@@ -43,9 +43,9 @@ Replace the mock block in `src/routes/api/video/generate.ts` with a Kie / Fal / 
 
 ## Video spec
 
-- Default aspect ratio: **16:9** (`aspect-video`) everywhere: generator preview, template cards, detail player, My Videos
-- Also supported in config/generator: `9:16`, `1:1`
-- Default duration: 5s, 24fps (config)
+- Default aspect ratio: **9:16** (`aspect-[9/16]`) everywhere: generator preview, scene cards, detail player, My Videos
+- Default duration: 15s, 24fps (config)
+- Scene cards autoplay a lighter 540×960 preview; detail pages play the full 720×1280 cut. Both ship WebVTT captions and an explicit pause/sound control.
 
 ## Copying admin settings to a new site (config transfer)
 
