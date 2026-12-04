@@ -26,6 +26,8 @@ interface ImageUploaderProps {
   className?: string;
   /** `fill` stretches the tile to the container width (large dropzone). */
   size?: 'default' | 'fill';
+  /** Height of the fill tile; pass a smaller class in compact forms. */
+  fillHeightClassName?: string;
   defaultPreviews?: string[];
   onChange?: (items: ImageUploaderValue[]) => void;
 }
@@ -87,6 +89,7 @@ export function ImageUploader({
   emptyHint,
   className,
   size = 'default',
+  fillHeightClassName = 'h-56',
   defaultPreviews,
   onChange,
 }: ImageUploaderProps) {
@@ -502,7 +505,7 @@ export function ImageUploader({
                 alt="Preview"
                 className={cn(
                   'rounded-lg object-cover',
-                  isFill ? 'h-56 w-full' : 'h-32 w-32'
+                  isFill ? `${fillHeightClassName} w-full` : 'h-32 w-32'
                 )}
               />
               {item.size && (
@@ -538,7 +541,7 @@ export function ImageUploader({
                 type="button"
                 size="icon"
                 variant="destructive"
-                className="absolute top-2 right-2 z-20 h-7 w-7"
+                className="absolute top-2 right-2 z-20 h-8 w-8"
                 onClick={() => handleRemove(item.id)}
                 aria-label="Remove image"
               >
@@ -560,7 +563,7 @@ export function ImageUploader({
                 type="button"
                 className={cn(
                   'flex flex-col items-center justify-center gap-2',
-                  isFill ? 'h-56 w-full' : 'h-32 w-32'
+                  isFill ? `${fillHeightClassName} w-full` : 'h-32 w-32'
                 )}
                 onClick={openFilePicker}
               >

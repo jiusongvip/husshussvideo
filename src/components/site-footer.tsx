@@ -37,6 +37,8 @@ export function SiteFooter({
   brandName,
   builtWith = 'pill',
   showBottomBar = true,
+  showBuiltWith = true,
+  showLocaleSelector = true,
 }: {
   tagline?: string;
   columns?: FooterColumn[];
@@ -48,12 +50,16 @@ export function SiteFooter({
   builtWith?: 'pill' | 'text';
   /** Hide the attribution/copyright bar entirely. */
   showBottomBar?: boolean;
+  /** Hide the "Built with ShipAny" pill (branded public sites). */
+  showBuiltWith?: boolean;
+  /** Hide the footer language switcher (English-only verticals). */
+  showLocaleSelector?: boolean;
 }) {
   const year = new Date().getFullYear();
 
   return (
     <footer className="bg-neutral-950 text-neutral-100">
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-6 sm:px-10 sm:pt-16 lg:px-16">
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 sm:pt-16">
         {tagline && (
           <p className="mb-12 w-full font-serif text-3xl leading-[1.15] tracking-tight text-neutral-100 italic sm:text-4xl">
             {tagline}
@@ -124,7 +130,7 @@ export function SiteFooter({
                   aria-label={s.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-neutral-300 transition-colors hover:text-neutral-100"
+                  className="inline-flex size-9 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/5 hover:text-neutral-100"
                 >
                   <s.icon className="size-[18px]" />
                 </a>
@@ -133,19 +139,27 @@ export function SiteFooter({
           ) : (
             <div />
           )}
-          <LocaleSelector
-            variant="pill"
-            className="border-neutral-700 text-neutral-200 hover:bg-white/5 hover:text-neutral-50"
-          />
+          {showLocaleSelector ? (
+            <LocaleSelector
+              variant="pill"
+              className="border-neutral-700 text-neutral-200 hover:bg-white/5 hover:text-neutral-50"
+            />
+          ) : (
+            <div />
+          )}
         </div>
 
         {/* Bottom bar */}
         {showBottomBar && (
           <div className="mt-6 flex flex-col gap-3 border-t border-neutral-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <BuiltWithShipAny
-              variant={builtWith}
-              className="text-neutral-200"
-            />
+            {showBuiltWith ? (
+              <BuiltWithShipAny
+                variant={builtWith}
+                className="text-neutral-200"
+              />
+            ) : (
+              <div />
+            )}
             <span className="text-sm text-neutral-400">
               {copyright ||
                 `© ${year} ${brandName || envConfigs.app_name}. All rights reserved.`}

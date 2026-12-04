@@ -16,8 +16,10 @@ const publicEnv = (key: string) => metaEnv[key] ?? procEnv[key];
 export const envConfigs: Record<string, string> = {
   // App (public)
   app_url: publicEnv('VITE_APP_URL') ?? 'http://localhost:3000',
-  app_name: publicEnv('VITE_APP_NAME') ?? 'ShipAny',
-  app_description: publicEnv('VITE_APP_DESCRIPTION') ?? 'Ship your SaaS faster',
+  app_name: publicEnv('VITE_APP_NAME') ?? 'HUSS HUSS HUSS',
+  app_description:
+    publicEnv('VITE_APP_DESCRIPTION') ??
+    'Turn one photo into a 15-second Huss Huss Huss trend video.',
   app_logo: publicEnv('VITE_APP_LOGO') ?? '/logo.svg',
   // Server-only: the DataAny instance that serves the tracker and the
   // "Connect DataAny" page. Blank = https://dataany.ai.

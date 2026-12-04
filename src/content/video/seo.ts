@@ -139,10 +139,12 @@ export function videoHomeJsonLd(locale = 'en') {
           priceCurrency: 'USD',
         },
         featureList: [
-          'Reusable 16:9 video templates',
-          'Optional reference image upload',
-          '16:9 and 9:16 output',
-          'Pay-per-video generation, no subscription',
+          'One-photo trend video generation',
+          '15-second vertical 9:16 output',
+          'Lip-sync with the original Huss Huss Huss audio',
+          'Three-beat HUSS fist pump',
+          'HD MP4, no watermark',
+          'Pay-per-video pricing, no subscription',
         ],
       },
     ],
@@ -168,13 +170,40 @@ export function videoTemplatesJsonLd(locale = 'en') {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'AI video templates',
+    name: 'Huss Huss Huss AI video scenes',
     itemListElement: videoTemplates.map((t, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: `${t.name} video template`,
+      name: `${t.name} — Huss Huss Huss scene`,
       url: localizedVideoUrl(`/templates/${t.slug}`, loc),
     })),
+  };
+}
+
+/** VideoObject JSON-LD for a scene detail page (Google video rich results). */
+export function videoObjectJsonLd(
+  template: (typeof videoTemplates)[number],
+  locale = 'en'
+) {
+  const loc = contentLocale(locale);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: `${template.name} — Huss Huss Huss AI video scene`,
+    description: template.seoDescription || template.description,
+    thumbnailUrl: [`${envConfigs.app_url}${template.poster}`],
+    uploadDate: template.publishedAt,
+    duration: `PT${template.durationSeconds}S`,
+    contentUrl: `${envConfigs.app_url}${template.exampleVideoUrl}`,
+    width: template.videoWidth,
+    height: template.videoHeight,
+    inLanguage: loc,
+    isFamilyFriendly: true,
+    publisher: {
+      '@type': 'Organization',
+      name: videoSite.brandName,
+      url: localizedVideoUrl('/', loc),
+    },
   };
 }
 

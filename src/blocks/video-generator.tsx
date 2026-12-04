@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LoaderCircle, Play } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Download,
+  ImagePlus,
+  LoaderCircle,
+  Sparkles,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useSession } from '@/core/auth/client';
 import { Link } from '@/core/i18n/navigation';
 import { apiGet, apiPost } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 import {
   ImageUploader,
   type ImageUploaderValue,
 } from '@/components/image-uploader';
+import { PhoneVideo } from '@/components/phone-video';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { videoSite } from '@/content/video/config';
@@ -35,6 +44,14 @@ function videoFromTask(task: VideoTask): string | undefined {
   return undefined;
 }
 
+function StepNumber({ n }: { n: number }) {
+  return (
+    <span className="bg-huss-lime text-huss-ink flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold">
+      {n}
+    </span>
+  );
+}
+
 export function VideoGenerator() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
@@ -47,15 +64,13 @@ export function VideoGenerator() {
   });
   const balance = balanceQuery.data?.balance ?? 0;
   const [templateSlug, setTemplateSlug] = useState(videoTemplates[0].slug);
-  const [aspectRatio, setAspectRatio] = useState<string>(
-    videoSite.defaultAspectRatio
-  );
   const [referenceImages, setReferenceImages] = useState<string[]>([]);
   const [imagesUploading, setImagesUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [resultUrl, setResultUrl] = useState<string>();
   const [isMockDemo, setIsMockDemo] = useState(false);
+  const selected = getVideoTemplate(templateSlug);
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('template');
@@ -66,6 +81,8 @@ export function VideoGenerator() {
 
   function selectTemplate(slug: string) {
     setTemplateSlug(slug);
+    setResultUrl(undefined);
+    setIsMockDemo(false);
   }
 
   function handleImagesChange(items: ImageUploaderValue[]) {
@@ -79,7 +96,7 @@ export function VideoGenerator() {
 
   async function generate() {
     if (imagesUploading) {
-      toast.error('Wait for the reference image to finish uploading');
+      toast.error('Wait for the photo to finish uploading');
       return;
     }
     setGenerating(true);
@@ -90,22 +107,29 @@ export function VideoGenerator() {
     }, 400);
 
     try {
-      if (!session?.user) {
-        // Public Mock demo — no login / payment needed to preview the flow
+      // Preview build: run the flow without charging anything. The live
+      // provider path below stays intact and is used once previewBuild is off.
+      if (videoSite.previewBuild || !session?.user) {
         await new Promise((r) => setTimeout(r, 2200));
         window.clearInterval(timer);
         setProgress(100);
-        setResultUrl(videoSite.mockVideoUrl);
+        setResultUrl(
+          selected?.previewVideoUrl ||
+            selected?.exampleVideoUrl ||
+            videoSite.mockVideoUrl
+        );
         setIsMockDemo(true);
         setGenerating(false);
         toast.success(
-          'Mock video ready (demo mode — sign in to save it to My Videos)'
+          videoSite.previewBuild
+            ? 'Preview ready — the live model will render your own cut here.'
+            : 'Demo video ready — sign in to save your own to My Videos'
         );
         return;
       }
       const res = await apiPost<{ taskId: string }>('/api/video/generate', {
         template: templateSlug,
-        aspectRatio,
+        aspectRatio: videoSite.defaultAspectRatio,
         referenceImages,
       });
       // Poll once / twice — mock completes instantly server-side
@@ -114,11 +138,15 @@ export function VideoGenerator() {
         if (task.status === 'success') {
           window.clearInterval(timer);
           setProgress(100);
-          setResultUrl(videoFromTask(task) || videoSite.mockVideoUrl);
+          setResultUrl(
+            videoFromTask(task) ||
+              selected?.exampleVideoUrl ||
+              videoSite.mockVideoUrl
+          );
           setIsMockDemo(false);
           setGenerating(false);
           queryClient.invalidateQueries({ queryKey: ['video-balance'] });
-          toast.success('Mock video ready');
+          toast.success('Your video is ready');
           return;
         }
         if (task.status === 'failed' || task.status === 'canceled') {
@@ -132,7 +160,7 @@ export function VideoGenerator() {
       setGenerating(false);
       setProgress(0);
       if (e?.message === 'Insufficient credits') {
-        toast.error('No videos available — buy a video on Pricing.');
+        toast.error('No videos available — buy one on Pricing.');
         window.location.href = '/pricing';
         return;
       }
@@ -140,167 +168,276 @@ export function VideoGenerator() {
     }
   }
 
-  const selected = getVideoTemplate(templateSlug);
   const imageLimit = videoSite.referenceImageLimit;
-  const imageHint =
-    imageLimit > 1
-      ? `Optional — up to ${imageLimit} reference images (product, character or scene).`
-      : 'Optional — one reference image (product, character or scene).';
+  // Idle preview loops the selected scene so the panel is alive before a
+  // generation; a finished task replaces it with the result.
+  const previewSrc = resultUrl || selected?.previewVideoUrl;
 
   return (
-    <section id="create" className="bg-muted/40 px-4 py-16 sm:py-20">
-      <div className="bg-background mx-auto max-w-5xl rounded-3xl border p-6 sm:p-10">
-        <h2 className="font-serif text-4xl tracking-tight">
-          Create your video
-        </h2>
-        <p className="text-muted-foreground mt-3">
-          One video, ${videoSite.priceUsd} · Default{' '}
-          {videoSite.defaultAspectRatio} · Mock provider
-          {!session?.user ? ' · Demo runs without sign-in' : ''}
-        </p>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <div className="bg-muted/20 flex h-full flex-col rounded-2xl border p-5">
-              <Label>1. Add a reference image</Label>
-              <p className="text-muted-foreground mt-1 text-xs">{imageHint}</p>
-              <ImageUploader
-                className="mt-3"
-                size="fill"
-                allowMultiple={imageLimit > 1}
-                maxImages={imageLimit}
-                maxSizeMB={videoSite.uploadMaxMb}
-                onChange={handleImagesChange}
+    <section
+      id="create"
+      className="huss-grain bg-huss-ink relative scroll-mt-20 px-4 py-14 sm:px-6 sm:py-16"
+    >
+      <div
+        aria-hidden
+        className="via-huss-lime/60 pointer-events-none absolute top-0 left-1/2 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent to-transparent"
+      />
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-huss-dim flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.24em] uppercase">
+              <span
+                className="bg-huss-lime inline-block size-1.5"
+                aria-hidden
               />
-              <ul className="text-muted-foreground mt-4 space-y-1 text-xs">
-                <li>Clear, front-facing photo</li>
-                <li>Product, character or scene</li>
-                <li>JPG, PNG or WebP up to {videoSite.uploadMaxMb}MB</li>
-              </ul>
-              {!session?.user ? (
-                <p className="text-muted-foreground mt-3 text-xs">
-                  Demo mode: the mock preview is a sample clip. Sign in to
-                  generate and save a task with your image.
-                </p>
-              ) : null}
-              <div className="mt-auto pt-5">
-                <Label>Aspect ratio</Label>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {videoSite.supportedAspectRatios.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setAspectRatio(r)}
-                      className={`rounded-full border px-4 py-2 text-sm ${aspectRatio === r ? 'bg-foreground text-background' : ''}`}
-                    >
-                      {r}
-                      {r === '16:9' ? ' (default)' : ''}
-                    </button>
-                  ))}
-                </div>
-                <Button
-                  onClick={generate}
-                  disabled={generating || imagesUploading}
-                  className="mt-5 w-full"
-                >
-                  {imagesUploading
-                    ? 'Uploading image…'
-                    : generating
-                      ? 'Generating…'
-                      : 'Generate video'}
-                </Button>
-                {session?.user ? (
-                  <p className="text-muted-foreground mt-2 text-center text-xs">
-                    {balanceQuery.isPending ? (
-                      'Checking your videos…'
-                    ) : balance > 0 ? (
-                      `${balance} video${balance === 1 ? '' : 's'} available`
-                    ) : (
-                      <>
-                        No videos available.{' '}
-                        <Link
-                          href="/pricing"
-                          className="underline underline-offset-4"
-                        >
-                          Buy a video
-                        </Link>
-                      </>
-                    )}
-                  </p>
-                ) : null}
+              The generator
+            </p>
+            <h2 className="font-display text-huss-paper mt-4 text-[clamp(2.4rem,5vw,3.75rem)] leading-[0.9] uppercase">
+              Make <span className="text-huss-lime">yours.</span>
+            </h2>
+            <p className="text-huss-paper/60 mt-4 max-w-xl text-sm leading-6 sm:text-base">
+              One photo, one scene, fifteen seconds. Signed-out visitors can run
+              the demo — no account and no payment.
+            </p>
+          </div>
+          <div className="border-huss-line text-huss-dim rounded-full border px-4 py-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+            15s · 9:16 · Original sound
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          {/* Controls */}
+          <div className="border-huss-line bg-huss-ink rounded-[2rem] border p-4 sm:p-6">
+            {/* Step 1 */}
+            <div>
+              <div className="flex items-center gap-3">
+                <StepNumber n={1} />
+                <Label className="text-huss-paper text-sm font-semibold tracking-wide uppercase">
+                  Upload a photo
+                </Label>
+              </div>
+              <p className="text-huss-dim mt-2 ml-10 text-xs leading-5">
+                Front-facing, good light, face and shoulders visible.{' '}
+                {imageLimit} photo per video.
+              </p>
+              <div className="mt-4 ml-10">
+                <ImageUploader
+                  size="fill"
+                  fillHeightClassName="h-36"
+                  allowMultiple={imageLimit > 1}
+                  maxImages={imageLimit}
+                  maxSizeMB={videoSite.uploadMaxMb}
+                  onChange={handleImagesChange}
+                />
               </div>
             </div>
-          </div>
 
-          <div className="flex h-full flex-col lg:col-span-3">
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
-              {resultUrl ? (
-                <video
-                  src={resultUrl}
-                  poster={selected?.poster}
-                  controls
-                  autoPlay
-                  loop
-                  playsInline
-                  className="size-full object-cover"
-                />
-              ) : generating ? (
-                <div className="flex size-full flex-col items-center justify-center gap-3 text-white">
-                  <LoaderCircle className="size-8 animate-spin" />
-                  <p className="text-sm">
-                    Generating mock video… {Math.round(progress)}%
-                  </p>
-                  <div className="h-2 w-56 overflow-hidden rounded bg-white/20">
-                    <div
-                      className="h-full bg-white transition-all"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="flex size-full flex-col items-center justify-center gap-2 text-white">
-                  <Play className="size-10" />
-                  <p className="text-sm opacity-80">
-                    16:9 preview — your video will appear here
-                  </p>
-                  {selected ? (
-                    <p className="text-xs opacity-60">
-                      {selected.name} · {selected.durationSeconds}s
-                    </p>
-                  ) : null}
-                </div>
-              )}
-            </div>
-            {isMockDemo && resultUrl ? (
-              <p className="mt-2 text-xs opacity-60">
-                Demo mock — sample MP4, not an AI result.
-              </p>
-            ) : null}
-
-            {/* Template picker: only meaningful when the library has more
-                than one template. A single-template vertical hides it. */}
-            {videoTemplates.length > 1 ? (
-              <div className="mt-5">
-                <Label>Template</Label>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {videoTemplates.map((t) => (
+            {/* Step 2 */}
+            <div className="border-huss-line mt-7 border-t pt-7">
+              <div className="flex items-center gap-3">
+                <StepNumber n={2} />
+                <Label className="text-huss-paper text-sm font-semibold tracking-wide uppercase">
+                  Pick a scene
+                </Label>
+              </div>
+              <div className="mt-4 ml-10 grid gap-2 sm:grid-cols-2">
+                {videoTemplates.map((t) => {
+                  const active = templateSlug === t.slug;
+                  return (
                     <button
                       key={t.slug}
                       type="button"
                       onClick={() => selectTemplate(t.slug)}
-                      className={`rounded-full border px-4 py-2 text-sm ${templateSlug === t.slug ? 'bg-foreground text-background' : ''}`}
+                      aria-pressed={active}
+                      aria-label={`Select ${t.name} scene`}
+                      className={cn(
+                        'group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-xl border p-2 text-left transition-all',
+                        'hover:bg-huss-paper/[0.04] active:scale-[0.99]',
+                        active
+                          ? 'border-huss-lime ring-huss-lime bg-huss-lime/[0.06] ring-1'
+                          : 'border-huss-line hover:border-huss-paper/40'
+                      )}
                     >
-                      {t.name}
+                      <img
+                        src={t.poster}
+                        alt={`${t.name} scene preview`}
+                        draggable={false}
+                        className="aspect-[9/16] w-10 shrink-0 rounded-md object-cover opacity-85 transition-opacity group-hover:opacity-100"
+                        loading="lazy"
+                      />
+                      <span className="min-w-0">
+                        <span className="font-display text-huss-paper block truncate text-base leading-none uppercase">
+                          {t.name}
+                        </span>
+                        <span className="text-huss-dim mt-1 block font-mono text-[9px] tracking-[0.12em] uppercase">
+                          {t.category} · {t.durationSeconds}s
+                        </span>
+                      </span>
+                      {active ? (
+                        <span className="bg-huss-lime text-huss-ink absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full">
+                          <Check className="size-2.5" />
+                        </span>
+                      ) : null}
                     </button>
-                  ))}
+                  );
+                })}
+              </div>
+              <p
+                aria-live="polite"
+                className="text-huss-dim mt-2 ml-10 font-mono text-[9px] tracking-[0.12em] uppercase"
+              >
+                Selected:{' '}
+                <span className="text-huss-lime">{selected?.name}</span>
+              </p>
+            </div>
+
+            {/* Step 3 */}
+            <div className="border-huss-line mt-7 border-t pt-7">
+              <div className="flex items-center gap-3">
+                <StepNumber n={3} />
+                <Label className="text-huss-paper text-sm font-semibold tracking-wide uppercase">
+                  Generate
+                </Label>
+              </div>
+              <div className="mt-4 ml-10">
+                <Button
+                  onClick={generate}
+                  disabled={generating || imagesUploading}
+                  className="bg-huss-lime text-huss-ink hover:bg-huss-paper h-12 w-full rounded-full text-sm font-bold disabled:opacity-60"
+                >
+                  {imagesUploading
+                    ? 'Uploading photo…'
+                    : generating
+                      ? 'Generating…'
+                      : videoSite.previewBuild
+                        ? 'Generate preview — free'
+                        : session?.user
+                          ? 'Generate my video'
+                          : 'Try the demo — no sign-in'}
+                  {!generating && !imagesUploading ? (
+                    <ArrowRight className="size-4" />
+                  ) : null}
+                </Button>
+                <div className="text-huss-dim mt-3 flex items-center justify-between gap-3 text-xs">
+                  <span>
+                    {videoSite.previewBuild ? (
+                      'Preview build — no credits are charged.'
+                    ) : session?.user ? (
+                      balanceQuery.isPending ? (
+                        'Checking your videos…'
+                      ) : balance > 0 ? (
+                        <span className="text-huss-paper/70 flex items-center gap-1.5">
+                          <Sparkles className="text-huss-lime size-3.5" />
+                          {balance} video{balance === 1 ? '' : 's'} ready
+                        </span>
+                      ) : (
+                        <>
+                          No videos yet.{' '}
+                          <Link
+                            href="/pricing"
+                            className="text-huss-lime underline underline-offset-4"
+                          >
+                            Buy one for ${videoSite.priceUsd}
+                          </Link>
+                        </>
+                      )
+                    ) : (
+                      'Demo uses the scene example — sign in to save your own.'
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] uppercase">
+                    ${videoSite.priceUsd} / video
+                  </span>
                 </div>
               </div>
-            ) : null}
+            </div>
+          </div>
 
-            <p className="text-muted-foreground mt-auto pt-5 text-xs">
-              The template prompt is applied automatically — no prompt editing
-              needed.
-            </p>
+          {/* Preview */}
+          <div className="border-huss-line bg-huss-ink flex flex-col rounded-[2rem] border p-4 sm:p-6">
+            <div className="flex items-center justify-between">
+              <p className="text-huss-dim font-mono text-[10px] tracking-[0.2em] uppercase">
+                Preview
+              </p>
+              <p className="text-huss-lime font-mono text-[10px] tracking-[0.2em] uppercase">
+                {selected?.name}
+              </p>
+            </div>
+
+            <div className="relative mx-auto mt-4 flex w-full max-w-[250px] flex-1 items-center justify-center">
+              <PhoneVideo
+                src={previewSrc}
+                poster={selected?.poster}
+                captionsSrc={selected?.captionsUrl}
+                controls={!!resultUrl}
+                autoPlay
+                badge={resultUrl ? 'Ready' : '9:16'}
+                label={selected ? `15s · ${selected.category}` : undefined}
+                className="mx-auto w-full"
+              >
+                {generating ? (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center text-white backdrop-blur-sm">
+                    <LoaderCircle className="text-huss-lime size-8 animate-spin" />
+                    <p className="font-mono text-[10px] tracking-[0.18em] uppercase">
+                      Rendering your scene
+                    </p>
+                    <p className="font-display text-4xl leading-none">
+                      {Math.round(progress)}%
+                    </p>
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
+                      <div
+                        className="bg-huss-lime h-full transition-all"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : !resultUrl ? (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/15 to-transparent p-4 pb-14 text-white">
+                    <p className="text-huss-lime font-mono text-[9px] tracking-[0.16em] uppercase">
+                      Scene preview · looping
+                    </p>
+                    <p className="font-display mt-1 text-2xl leading-none uppercase">
+                      Your 15 seconds
+                    </p>
+                    <p className="mt-1 max-w-[190px] text-[11px] leading-4 text-white/70">
+                      Generate to put yourself in this scene.
+                    </p>
+                  </div>
+                ) : null}
+              </PhoneVideo>
+            </div>
+
+            <div className="border-huss-line mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              {resultUrl ? (
+                <a
+                  href={resultUrl}
+                  download
+                  className="text-huss-lime hover:text-huss-paper inline-flex items-center gap-2 text-sm font-semibold"
+                >
+                  <Download className="size-4" />
+                  Download MP4
+                </a>
+              ) : (
+                <span className="text-huss-dim inline-flex items-center gap-2 text-xs">
+                  <ImagePlus className="size-4" />
+                  One clear photo is all it takes
+                </span>
+              )}
+              <Link
+                href="/my-videos"
+                className="text-huss-paper/60 decoration-huss-line hover:text-huss-paper text-xs underline underline-offset-4"
+              >
+                My videos
+              </Link>
+            </div>
+
+            {videoSite.previewBuild ? (
+              <p className="text-huss-dim mt-3 font-mono text-[10px] leading-4 tracking-[0.08em] uppercase">
+                {isMockDemo && resultUrl
+                  ? 'Demo preview — sample scene, not a custom render. Sign in to create a task.'
+                  : 'Preview build — generation currently returns the scene example while the live model is connected.'}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

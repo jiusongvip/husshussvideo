@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo">
-  <rect width="512" height="512" rx="112" fill="#0a0a0a"/>
-  <text x="50%" y="50%" dy="0.04em" text-anchor="middle" dominant-baseline="central" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="300" font-weight="700" fill="#ffffff">S</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 80">
+  <rect width="460" height="80" rx="16" fill="#0A0A0A"/>
+  <g fill="#CCFF00" transform="translate(4 6) scale(0.8)">
+    <path d="M10 51 23 13h8L18 51Z"/>
+    <path d="M25 51 38 13h8L33 51Z"/>
+    <path d="M40 51 53 13h8L48 51Z"/>
+  </g>
+  <text x="72" y="52" font-family="Arial Black, Arial, sans-serif" font-size="27" letter-spacing="0.5" fill="#F4F2EA">HUSS HUSS HUSS</text>
+  <text x="74" y="68" font-family="Arial, sans-serif" font-size="10" letter-spacing="4" fill="#CCFF00">AI VIDEO GENERATOR</text>
 </svg>

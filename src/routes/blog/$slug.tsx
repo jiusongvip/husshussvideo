@@ -15,7 +15,7 @@ import { Link, useRouter } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, localizeUrl } from '@/paraglide/runtime.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { useGuestPostCheckout } from '@/hooks/use-guest-post-checkout';
 import { formatPrice, guestPostSubmitProblem } from '@/hooks/use-guest-posts';
 import { Footer } from '@/blocks/footer';
@@ -62,15 +62,64 @@ export const Route = createFileRoute('/blog/$slug')({
         ],
       };
     }
-    const canonical = localizeUrl(`${envConfigs.app_url}/blog/${post.slug}`, {
-      locale: locale as any,
-    }).href;
+    // Post copy is written in English. Canonicalize every locale to the
+    // English URL so /zh never claims a duplicate of the same article.
+    const canonical = `${envConfigs.app_url}/blog/${post.slug}`;
+    const image = post.image
+      ? `${envConfigs.app_url}${post.image}`
+      : `${envConfigs.app_url}${videoSite.seo.ogImage}`;
     return {
       meta: [
         { title: `${post.title} | ${envConfigs.app_name}` },
         { name: 'description', content: post.description },
+        { property: 'og:type', content: 'article' },
+        { property: 'og:site_name', content: videoSite.brandName },
+        { property: 'og:title', content: post.title },
+        { property: 'og:description', content: post.description },
+        { property: 'og:url', content: canonical },
+        { property: 'og:image', content: image },
+        { property: 'article:published_time', content: post.createdAt },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: post.title },
+        { name: 'twitter:description', content: post.description },
+        { name: 'twitter:image', content: image },
       ],
-      links: [{ rel: 'canonical', href: canonical }],
+      links: [
+        { rel: 'canonical', href: canonical },
+        { rel: 'alternate', hrefLang: 'en', href: canonical },
+        { rel: 'alternate', hrefLang: 'x-default', href: canonical },
+      ],
+      scripts: [
+        {
+          type: 'application/ld+json',
+          // Post fields can come from guest submissions, so escape `<` to
+          // stop a `</script>` title from breaking out of the JSON-LD block.
+          children: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: post.title,
+            description: post.description,
+            image: [image],
+            datePublished: post.createdAt,
+            dateModified: post.createdAt,
+            author: {
+              '@type': 'Organization',
+              name: post.authorName || videoSite.brandName,
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: videoSite.brandName,
+              url: envConfigs.app_url,
+              logo: {
+                '@type': 'ImageObject',
+                url: `${envConfigs.app_url}${videoSite.seo.ogImage}`,
+              },
+            },
+            mainEntityOfPage: canonical,
+            inLanguage: 'en',
+          }).replace(/</g, '\\u003c'),
+        },
+      ],
     };
   },
   component: BlogPostPage,
@@ -212,9 +261,9 @@ function BlogPostPage() {
     post.source === 'local' ? loadLocalPost(post.slug, locale)?.default : null;
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="huss-page dark bg-huss-ink font-body text-huss-paper flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1 px-6 py-12 md:px-8 md:py-16">
+      <main id="main" className="flex-1 px-6 py-12 md:px-8 md:py-16">
         {post.preview && (
           <PreviewBanner
             info={post.previewInfo}
@@ -225,22 +274,22 @@ function BlogPostPage() {
         <article className="mx-auto max-w-3xl">
           <Link
             href="/blog"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm font-medium transition-colors"
+            className="text-huss-dim hover:text-huss-lime inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors"
           >
             <ArrowLeft className="size-4" />
             {m['blog.back_to_blog']()}
           </Link>
 
-          <header className="border-border mt-8 mb-6 border-b pb-6">
+          <header className="border-huss-line mt-8 mb-6 border-b pb-6">
             {post.sponsored && (
-              <span className="text-muted-foreground border-border mb-3 inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide uppercase">
+              <span className="border-huss-line text-huss-dim mb-3 inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] uppercase">
                 {m['blog.sponsored']()}
               </span>
             )}
-            <h1 className="text-foreground text-3xl font-semibold tracking-tight md:text-4xl">
+            <h1 className="font-display text-huss-paper text-4xl leading-[0.95] tracking-tight uppercase md:text-5xl">
               {post.title}
             </h1>
-            <div className="text-muted-foreground mt-4 flex items-center gap-4 text-sm">
+            <div className="text-huss-dim mt-5 flex items-center gap-4 font-mono text-[10px] tracking-[0.14em] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="size-4" />
                 {formatPostDate(post.createdAt, locale)}
@@ -263,19 +312,21 @@ function BlogPostPage() {
           </header>
 
           {post.description && (
-            <p className="text-muted-foreground mb-6">{post.description}</p>
+            <p className="text-huss-paper/65 mb-6 text-lg leading-7">
+              {post.description}
+            </p>
           )}
 
           {post.image && (
             <img
               src={post.image}
               alt={post.title}
-              className="border-border mb-8 w-full rounded-2xl border object-cover"
+              className="border-huss-line mb-8 max-h-[520px] w-full rounded-2xl border object-cover object-top"
             />
           )}
 
           {LocalContent ? (
-            <div className="text-foreground/90 text-[15px] leading-7">
+            <div className="text-huss-paper/80 text-[15px] leading-7">
               <MDXProvider components={mdxComponents}>
                 <LocalContent />
               </MDXProvider>

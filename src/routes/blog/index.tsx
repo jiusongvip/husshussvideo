@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { m } from '@/paraglide/messages.js';
-import { getLocale, locales, localizeUrl } from '@/paraglide/runtime.js';
+import { getLocale } from '@/paraglide/runtime.js';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { BlogCard } from '@/components/blog-card';
@@ -25,8 +25,8 @@ export const Route = createFileRoute('/blog/')({
   },
   head: ({ loaderData }) => {
     const locale = loaderData?.locale;
-    const urlFor = (loc: string) =>
-      localizeUrl(`${envConfigs.app_url}/blog`, { locale: loc as any }).href;
+    // The journal is English-only; keep one canonical URL for every locale.
+    const canonical = `${envConfigs.app_url}/blog`;
     return {
       meta: [
         {
@@ -36,14 +36,25 @@ export const Route = createFileRoute('/blog/')({
           name: 'description',
           content: m['blog.description']({}, { locale: locale as any }),
         },
+        { property: 'og:type', content: 'website' },
+        {
+          property: 'og:title',
+          content: m['blog.title']({}, { locale: locale as any }),
+        },
+        {
+          property: 'og:description',
+          content: m['blog.description']({}, { locale: locale as any }),
+        },
+        { property: 'og:url', content: canonical },
+        {
+          property: 'og:image',
+          content: `${envConfigs.app_url}${videoSite.seo.ogImage}`,
+        },
       ],
       links: [
-        { rel: 'canonical', href: urlFor(locale ?? 'en') },
-        ...locales.map((loc) => ({
-          rel: 'alternate',
-          hrefLang: loc,
-          href: urlFor(loc),
-        })),
+        { rel: 'canonical', href: canonical },
+        { rel: 'alternate', hrefLang: 'en', href: canonical },
+        { rel: 'alternate', hrefLang: 'x-default', href: canonical },
       ],
     };
   },
@@ -54,21 +65,27 @@ function BlogPage() {
   const { locale, posts, guestPostsOpen } = Route.useLoaderData();
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="huss-page dark bg-huss-ink font-body text-huss-paper flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1 px-4 py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-16 text-center">
-            <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
-              {m['blog.title']()}
+      <main id="main" className="flex-1 px-4 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 max-w-3xl">
+            <p className="text-huss-dim flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] uppercase">
+              <span className="bg-huss-lime inline-block size-1.5" />
+              The HUSS Journal
+            </p>
+            <h1 className="font-display mt-4 text-[clamp(2.8rem,7vw,5rem)] leading-[0.88] uppercase">
+              Trend notes
+              <br />
+              <span className="text-huss-lime">and how-tos.</span>
             </h1>
-            <p className="text-muted-foreground mx-auto mt-5 max-w-lg">
+            <p className="text-huss-paper/60 mt-5 max-w-xl text-base leading-7">
               {m['blog.description']()}
             </p>
             {guestPostsOpen && (
               <Link
                 href="/guest-post"
-                className="text-muted-foreground hover:text-foreground mt-4 inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+                className="text-huss-lime mt-4 inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
               >
                 {m['blog.write_for_us']()}
                 <ArrowRight className="size-3.5" />
@@ -76,9 +93,7 @@ function BlogPage() {
             )}
           </div>
           {posts.length === 0 ? (
-            <p className="text-muted-foreground text-center">
-              {m['blog.no_posts']()}
-            </p>
+            <p className="text-huss-dim">No posts yet.</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (

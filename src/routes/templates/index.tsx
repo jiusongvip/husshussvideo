@@ -1,13 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import { getLocale } from '@/paraglide/runtime.js';
 import { Footer } from '@/blocks/footer';
 import { Header } from '@/blocks/header';
 import { VideoFaq, videoFaqItems } from '@/blocks/video-sections';
+import { PhoneVideo } from '@/components/phone-video';
 import { videoSite } from '@/content/video/config';
 import {
-  faqJsonLd,
   videoCreateHref,
   videoSeoLinks,
   videoSeoMeta,
@@ -17,111 +18,175 @@ import { videoTemplates } from '@/content/video/templates';
 
 function TemplatesPage() {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="huss-page dark bg-huss-ink font-body text-huss-paper flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
-        <section className="px-4 py-20">
-          <div className="mx-auto max-w-6xl">
-            <h1 className="font-serif text-5xl tracking-tight">
-              AI video templates
-            </h1>
-            <p className="text-muted-foreground mt-4 max-w-2xl">
-              Reusable 16:9 templates for ads, social clips, explainers and
-              lifestyle footage. Every template pre-fills its prompt, duration
-              and framing — choose one, optionally add a reference image, and
-              generate.
+      <main id="main" className="flex-1">
+        <section className="huss-grain border-huss-line relative overflow-hidden border-b px-4 py-16 sm:px-6 sm:py-24">
+          <div
+            aria-hidden
+            className="bg-huss-lime/15 pointer-events-none absolute -top-24 right-0 size-[420px] rounded-full blur-[120px]"
+          />
+          <div className="relative mx-auto max-w-7xl">
+            <p className="text-huss-dim flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.24em] uppercase">
+              <span
+                className="bg-huss-lime inline-block size-1.5"
+                aria-hidden
+              />
+              The scene library
             </p>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {videoTemplates.map((t) => (
-                <article
-                  key={t.slug}
-                  className="overflow-hidden rounded-2xl border"
-                >
-                  <div className="relative aspect-video w-full bg-black">
-                    <video
-                      src={t.exampleVideoUrl}
-                      poster={t.poster}
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      className="size-full object-cover"
-                    />
-                    <span className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs text-white">
-                      16:9 · Mock
-                    </span>
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs tracking-wide uppercase opacity-60">
-                      {t.category}
-                    </p>
-                    <h2 className="mt-1 font-medium">{t.name}</h2>
-                    <p className="text-muted-foreground mt-2 text-sm">
-                      {t.description}
-                    </p>
-                    <div className="mt-4 flex gap-4 text-sm">
-                      <Link href={`/templates/${t.slug}`} className="underline">
-                        Details
-                      </Link>
-                      <a href={videoCreateHref(t.slug)} className="underline">
-                        Generate
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
+            <h1 className="font-display mt-4 max-w-4xl text-[clamp(3rem,9vw,7rem)] leading-[0.82] uppercase">
+              Two scenes.
+              <br />
+              <span className="text-huss-lime">Pick one.</span>
+            </h1>
+            <p className="text-huss-paper/65 mt-6 max-w-2xl text-base leading-7 sm:text-lg">
+              Every scene is a 15-second, 9:16 template built on the Huss Huss
+              Huss trend: the line, the lip-sync, the three fist pumps and the
+              original sound. Same price, same format — only the backdrop
+              changes.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={videoCreateHref(videoTemplates[0].slug)}
+                className="bg-huss-lime text-huss-ink hover:bg-huss-paper inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors"
+              >
+                Open the generator
+                <ArrowRight className="size-4" />
+              </a>
+              <Link
+                href="/pricing"
+                className="border-huss-line hover:border-huss-lime hover:text-huss-lime inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold transition-colors"
+              >
+                See pricing — ${videoSite.priceUsd}
+              </Link>
             </div>
           </div>
         </section>
 
-        <section className="border-t px-4 py-16">
-          <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">
+        <section className="px-4 py-16 sm:px-6 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
+            {videoTemplates.map((t, index) => (
+              <article
+                key={t.slug}
+                className="group border-huss-line bg-huss-paper/[0.025] hover:border-huss-lime/60 overflow-hidden rounded-[2rem] border transition-colors"
+              >
+                <div className="grid gap-0 sm:grid-cols-[0.85fr_1.15fr]">
+                  <div className="relative bg-black/40 p-5 sm:p-6">
+                    <PhoneVideo
+                      src={t.previewVideoUrl}
+                      poster={t.poster}
+                      captionsSrc={t.captionsUrl}
+                      badge={`0${index + 1}`}
+                      label={`${t.durationSeconds}s · ${t.aspectRatio}`}
+                      className="mx-auto w-full max-w-[230px]"
+                    />
+                  </div>
+                  <div className="flex flex-col p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-huss-dim font-mono text-[11px] tracking-[0.2em] uppercase">
+                        {t.category}
+                      </span>
+                      <span className="text-huss-lime font-mono text-[10px] tracking-[0.14em] uppercase">
+                        ${videoSite.priceUsd} / video
+                      </span>
+                    </div>
+                    <h2 className="font-display mt-2 text-4xl leading-none uppercase">
+                      {t.name}
+                    </h2>
+                    <p className="text-huss-paper/65 mt-3 text-sm leading-6">
+                      {t.description}
+                    </p>
+
+                    <ul className="text-huss-paper/60 mt-4 space-y-1.5 text-sm">
+                      {t.useCases.slice(0, 3).map((useCase) => (
+                        <li key={useCase} className="flex items-start gap-2">
+                          <span className="bg-huss-lime mt-2 size-1 shrink-0" />
+                          {useCase}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto flex flex-wrap items-center gap-4 pt-6 text-sm">
+                      <a
+                        href={videoCreateHref(t.slug)}
+                        className="text-huss-lime hover:text-huss-paper inline-flex items-center gap-2 font-semibold"
+                      >
+                        Use this scene
+                        <ArrowRight className="size-4" />
+                      </a>
+                      <Link
+                        href={`/templates/${t.slug}`}
+                        className="text-huss-paper/70 decoration-huss-line hover:text-huss-paper inline-flex items-center gap-1 underline underline-offset-4"
+                      >
+                        Details
+                        <ArrowUpRight className="size-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="text-huss-dim mx-auto mt-8 max-w-7xl font-mono text-[10px] tracking-[0.16em] uppercase">
+            New scenes drop as the trend moves — Mall Strut and Gym Grind are
+            live at launch.
+          </p>
+        </section>
+
+        <section className="border-huss-line border-t px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2">
             <div>
-              <h2 className="font-serif text-3xl tracking-tight">
-                How to choose a video template
+              <h2 className="font-display text-huss-paper text-3xl uppercase sm:text-4xl">
+                How to choose a scene
               </h2>
-              <p className="text-muted-foreground mt-3 text-sm leading-6">
-                Start from the job the video has to do. The style, camera
-                movement and pacing are already set — you only decide the
-                subject.
+              <p className="text-huss-paper/60 mt-3 text-sm leading-6">
+                Start from where the bit lands hardest. The format is the same
+                in both scenes — you only change the world behind you.
               </p>
-              <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6">
+              <ul className="text-huss-paper/70 mt-5 space-y-3 text-sm leading-6">
                 <li>
-                  <strong>Launching or selling a product:</strong> Product Ad or
-                  Social Hook for a clear, high-contrast hero.
+                  <strong className="text-huss-paper">Mall Strut</strong> — fit
+                  checks, hauls, new drops and anything where the outfit is the
+                  point.
                 </li>
                 <li>
-                  <strong>Explaining something:</strong> Talking Avatar for
-                  presenter-led intros and walkthroughs.
+                  <strong className="text-huss-paper">Gym Grind</strong> — late
+                  sessions, progress posts, coaching content and discipline
+                  reels.
                 </li>
                 <li>
-                  <strong>Building atmosphere:</strong> Cinematic Travel, Food
-                  Showcase or Pet Moment for lifestyle footage.
+                  <strong className="text-huss-paper">Not sure?</strong> Upload
+                  the same photo into both and post the one that feels more like
+                  you.
                 </li>
               </ul>
               <Link
-                href="/pricing"
-                className="mt-6 inline-block text-sm font-medium underline underline-offset-4"
+                href="/#how"
+                className="text-huss-lime mt-6 inline-block text-sm font-medium underline underline-offset-4"
               >
-                See video pricing
+                See how the generator works
               </Link>
             </div>
             <div>
-              <h2 className="font-serif text-3xl tracking-tight">
-                What every template includes
+              <h2 className="font-display text-huss-paper text-3xl uppercase sm:text-4xl">
+                Every scene includes
               </h2>
-              <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6">
-                <li>A ready-written prompt tuned for the format</li>
-                <li>16:9 framing by default, with 9:16 on demand</li>
-                <li>
-                  An optional reference image step for product or character
-                  shots
-                </li>
-                <li>The same per-video price, whatever the template</li>
-                <li>
-                  A public detail page with examples, use cases and the exact
-                  prompt
-                </li>
+              <ul className="text-huss-paper/70 mt-5 space-y-3 text-sm leading-6">
+                {[
+                  'The “in this town everybody goes out partying except me” line',
+                  'Lip-sync timed to the uploaded face',
+                  'Three fist pumps on “huss, huss, huss”',
+                  'The original trend audio, baked in',
+                  '15-second runtime and a native 9:16 frame',
+                  'HD MP4 download with no watermark',
+                  `The same $${videoSite.priceUsd} per-video price`,
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="bg-huss-lime mt-2 size-1 shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -140,7 +205,7 @@ export const Route = createFileRoute('/templates/')({
     const locale = loaderData?.locale ?? 'en';
     return {
       meta: videoSeoMeta({
-        title: `${videoSite.seo.templatesTitle} | ${videoSite.brandName}`,
+        title: videoSite.seo.templatesTitle,
         description: videoSite.seo.templatesDescription,
         path: '/templates',
         locale,
@@ -150,10 +215,6 @@ export const Route = createFileRoute('/templates/')({
         {
           type: 'application/ld+json',
           children: JSON.stringify(videoTemplatesJsonLd(locale)),
-        },
-        {
-          type: 'application/ld+json',
-          children: JSON.stringify(faqJsonLd(videoFaqItems)),
         },
       ],
     };

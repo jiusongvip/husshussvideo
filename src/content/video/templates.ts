@@ -13,108 +13,91 @@ export type VideoTemplate = {
   seoDescription?: string;
   category: string;
   prompt: string;
+  /** The moving example shown on cards, detail pages and mock generations. */
   exampleVideoUrl: string;
+  /** Lighter cut (540×960) for autoplaying cards so the homepage stays fast. */
+  previewVideoUrl: string;
+  /** WebVTT captions for the spoken line and the chant. */
+  captionsUrl: string;
   poster: string;
   durationSeconds: number;
   aspectRatio: typeof videoSite.defaultAspectRatio;
   tags: string[];
   useCases: string[];
+  /** The line the uploaded face lip-syncs in this scene. */
+  trendLine: string;
+  /** Audio credit shown on detail pages. */
+  audioLabel: string;
+  /** ISO date the example scene was published — used by VideoObject JSON-LD. */
+  publishedAt: string;
+  videoWidth: number;
+  videoHeight: number;
 };
 
-const base = [
+const scenes: VideoTemplate[] = [
   {
-    slug: 'product-ad',
-    name: 'Product Ad',
+    slug: 'mall-strut',
+    name: 'Mall Strut',
     description:
-      'A clean 16:9 product hero video for launches and landing pages.',
+      'A fit-check walk through a busy mall, lip-synced to the line everyone knows.',
     longDescription:
-      'The Product Ad template frames a single hero product in a clean studio setup with slow, deliberate camera movement. Use it for launch pages, paid social creative and marketplace listings where the product has to read clearly in the first second.',
-    category: 'Marketing',
+      'Mall Strut drops you into a bright shopping-mall atrium in front of the escalators. The uploaded face lip-syncs “in this town everybody goes out partying except me,” then lands three fist pumps on “huss, huss, huss” while the camera keeps a handheld selfie framing. It is the scene for fit checks, haul openings and retail drops — anywhere the outfit is the point and the mall is the backdrop. The original trend audio is baked in, the cut runs 15 seconds, and the frame is vertical 9:16 from the first frame to the last.',
+    seoDescription: `Make a Huss Huss Huss Mall Strut video from one photo. 15-second 9:16 AI video with lip-sync, three fist pumps and the original “in this town” sound. $${videoSite.priceUsd} per video.`,
+    category: 'Lifestyle',
     prompt:
-      'Create a polished 16:9 product advertisement: hero product on a clean studio background, slow push-in, soft reflections, headline space at the top, modern commercial lighting, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['ad', 'product', 'ecommerce'],
-    useCases: ['Landing page hero', 'Paid ad creative', 'Product launch'],
+      'Create a 15-second vertical 9:16 UGC-style video from the uploaded photo. The person lip-syncs “in this town everybody goes out partying except me” while walking through a bright shopping mall in front of an escalator, then does three fist pumps on “huss, huss, huss”. Handheld selfie framing, natural indoor light, casual streetwear, original trend audio, no text overlays.',
+    exampleVideoUrl: '/videos/huss-mall.mp4',
+    previewVideoUrl: '/videos/huss-mall-preview.mp4',
+    captionsUrl: '/videos/huss-mall.en.vtt',
+    poster: '/videos/huss-mall-poster.jpg',
+    durationSeconds: 15,
+    aspectRatio: '9:16',
+    tags: ['mall', 'fit check', 'shopping', 'lifestyle', 'ugc', 'trend'],
+    useCases: [
+      'Fit checks and outfit drops',
+      'Shopping hauls',
+      'Retail and fashion brand posts',
+      'Mall day vlogs',
+    ],
+    trendLine: 'In this town everybody goes out partying except me.',
+    audioLabel: 'Original Huss Huss Huss trend audio',
+    publishedAt: '2026-12-04',
+    videoWidth: 720,
+    videoHeight: 1280,
   },
   {
-    slug: 'talking-avatar',
-    name: 'Talking Avatar',
+    slug: 'gym-grind',
+    name: 'Gym Grind',
     description:
-      'A presenter-style talking video for explainers and social posts.',
+      'A late-night gym set — the line, the three HUSS fist pumps, and no plans to stop.',
     longDescription:
-      'The Talking Avatar template centres a friendly presenter in a bright, neutral space with room for captions. It suits course intros, feature walkthroughs and social announcements where a human face carries the message and keeps viewers watching.',
-    category: 'Creator',
+      'Gym Grind puts you under the overhead lights of a working gym, racks and plates behind you. The uploaded face delivers “in this town everybody goes out partying except me,” hits the three-beat “huss, huss, huss” fist pump, and keeps the deadpan stare straight into the lens. Use it for progress posts, coaching content, supplement drops and the 11pm session nobody claps for. Everything — the audio, the timing, the 15-second cut, the 9:16 frame — is generated with the scene.',
+    seoDescription: `Make a Huss Huss Huss Gym Grind video from one photo. 15-second 9:16 AI video with the “in this town” lip-sync, three fist pumps and original sound. $${videoSite.priceUsd} per video.`,
+    category: 'Fitness',
     prompt:
-      'Create a 16:9 talking presenter video: friendly presenter centered, clean office background, natural gestures, captions space at the bottom, bright even lighting, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['avatar', 'explainer', 'talking'],
-    useCases: ['Explainer', 'Course intro', 'Social post'],
-  },
-  {
-    slug: 'cinematic-travel',
-    name: 'Cinematic Travel',
-    description: 'Sweeping travel footage with cinematic colour and movement.',
-    longDescription:
-      'The Cinematic Travel template produces a smooth aerial sweep with a warm film grade and no on-screen text. Pair it with destination pages, hotel promos and travel stories that need atmosphere more than detail.',
-    category: 'Travel',
-    prompt:
-      'Create a cinematic 16:9 travel video: aerial sweep over coastline at golden hour, smooth drone movement, warm film grade, no text, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['travel', 'cinematic', 'drone'],
-    useCases: ['Travel blog', 'Hotel promo', 'Reel background'],
-  },
-  {
-    slug: 'pet-moment',
-    name: 'Pet Moment',
-    description: 'A warm, shareable pet moment made for social feeds.',
-    longDescription:
-      'The Pet Moment template captures a warm, natural-light scene with gentle camera movement for feeds that reward emotion. It works for social posts, greeting videos and pet-brand campaigns that want a genuine, feel-good tone.',
-    category: 'Social',
-    prompt:
-      'Create a heartwarming 16:9 pet video: happy pet in a sunny living room, gentle camera movement, natural light, joyful mood, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['pet', 'social', 'cute'],
-    useCases: ['Social post', 'Pet brand ad', 'Greeting video'],
-  },
-  {
-    slug: 'food-showcase',
-    name: 'Food Showcase',
-    description: 'Close-up food video with steam, texture and appetite appeal.',
-    longDescription:
-      'The Food Showcase template keeps the camera close to the plate — rising steam, visible texture and a slow rotation under restaurant lighting. Use it for menus, delivery listings and food ads that need appetite appeal at a glance.',
-    category: 'Food',
-    prompt:
-      'Create a 16:9 food showcase video: close-up of a signature dish, rising steam, slow rotation, restaurant lighting, shallow depth of field, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['food', 'restaurant', 'close-up'],
-    useCases: ['Restaurant menu', 'Delivery listing', 'Food ad'],
-  },
-  {
-    slug: 'social-hook',
-    name: 'Social Hook',
-    description: 'A fast, punchy opening hook for short-form and ads.',
-    longDescription:
-      'The Social Hook template is built around the first second: bold motion, high contrast and space for a headline overlay. It is the short-form opener for promos, announcements and paid ads that have to stop the scroll immediately.',
-    category: 'Social',
-    prompt:
-      'Create a punchy 16:9 social hook video: bold motion in the first second, high contrast, energetic pacing, space for a headline overlay, 5 seconds.',
-    poster: '/video-placeholder.svg',
-    durationSeconds: 5,
-    tags: ['social', 'hook', 'ads'],
-    useCases: ['Ad hook', 'Promo opener', 'Announcement'],
+      'Create a 15-second vertical 9:16 UGC-style video from the uploaded photo. The person stands in a working gym under overhead lights, lip-syncs “in this town everybody goes out partying except me”, then does three fist pumps on “huss, huss, huss” while looking straight into the camera. Handheld selfie framing, realistic gym lighting, casual athletic wear, original trend audio, no text overlays.',
+    exampleVideoUrl: '/videos/huss-gym.mp4',
+    previewVideoUrl: '/videos/huss-gym-preview.mp4',
+    captionsUrl: '/videos/huss-gym.en.vtt',
+    poster: '/videos/huss-gym-poster.jpg',
+    durationSeconds: 15,
+    aspectRatio: '9:16',
+    tags: ['gym', 'fitness', 'grind', 'motivation', 'ugc', 'trend'],
+    useCases: [
+      'Gym and fitness creator posts',
+      'Coaching and program promos',
+      'Supplement and apparel drops',
+      'Progress and discipline reels',
+    ],
+    trendLine: 'In this town everybody goes out partying except me.',
+    audioLabel: 'Original Huss Huss Huss trend audio',
+    publishedAt: '2026-12-04',
+    videoWidth: 720,
+    videoHeight: 1280,
   },
 ];
 
-export const videoTemplates: VideoTemplate[] = base.map((t) => ({
-  ...t,
-  exampleVideoUrl: videoSite.mockVideoUrl,
-  aspectRatio: videoSite.defaultAspectRatio,
-}));
+export const videoTemplates: VideoTemplate[] = scenes;
 
 export function getVideoTemplate(slug: string) {
   return videoTemplates.find((t) => t.slug === slug);

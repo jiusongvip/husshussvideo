@@ -71,10 +71,14 @@ async function POST({ request }: { request: Request }) {
       },
     });
 
+    // The mock returns the selected scene's own example cut, so the demo
+    // preview matches the scene the user picked. A real provider replaces
+    // this block with the rendered video URL in the same task shape.
+    const mockVideoUrl = template.exampleVideoUrl || videoSite.mockVideoUrl;
     const mockResult = {
       videos: [
         {
-          videoUrl: videoSite.mockVideoUrl,
+          videoUrl: mockVideoUrl,
           thumbnailUrl: referenceImages[0] || template.poster,
           duration: template.durationSeconds,
         },
@@ -92,7 +96,7 @@ async function POST({ request }: { request: Request }) {
       taskId: task.id,
       status: 'success',
       mock: true,
-      videoUrl: videoSite.mockVideoUrl,
+      videoUrl: mockVideoUrl,
     });
   } catch (error: any) {
     return respErr(error.message || 'Generation failed');

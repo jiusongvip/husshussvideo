@@ -15,6 +15,8 @@ import {
   VideoPricingTeaser,
   VideoSpecs,
   VideoTemplateWall,
+  VideoTicker,
+  VideoTrendExplainer,
   VideoUseCases,
 } from '@/blocks/video-sections';
 import { videoSite } from '@/content/video/config';
@@ -27,15 +29,17 @@ import {
 
 function HomePage() {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="huss-page dark bg-huss-ink font-body text-huss-paper flex min-h-screen flex-col">
       <Header />
-      <main>
+      <main id="main">
         <VideoHero />
+        <VideoTicker />
         <VideoGenerator />
         <VideoTemplateWall />
         <VideoSpecs />
         <VideoHowItWorks />
         <VideoFeatures />
+        <VideoTrendExplainer />
         <VideoUseCases />
         <VideoPricingTeaser />
         <VideoFaq />
@@ -53,7 +57,7 @@ export const Route = createFileRoute('/')({
     const locale = loaderData?.locale ?? 'en';
     return {
       meta: videoSeoMeta({
-        title: `${videoSite.seo.homeTitle} | ${videoSite.brandName}`,
+        title: videoSite.seo.homeTitle,
         description: videoSite.seo.homeDescription,
         path: '/',
         locale,

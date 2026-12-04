@@ -1,22 +1,66 @@
+import { createElement } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 import { envConfigs } from '@/config';
 import { baseLocale } from '@/paraglide/runtime.js';
-import { getLocalPosts, mergePosts } from '@/content/posts';
+import { getLocalPosts, loadLocalPost, mergePosts } from '@/content/posts';
 import { videoSite } from '@/content/video/config';
 import { videoTemplates } from '@/content/video/templates';
 
+/**
+ * Render a local MDX post to text for LLM crawlers. The MDX plugin owns
+ * `.mdx` imports (including `?raw`), so this converts the rendered article
+ * to plain text instead of trying to read the source file.
+ */
+const localBodyCache = new Map<string, string>();
+
+function localPostBody(slug: string): string {
+  const cached = localBodyCache.get(slug);
+  if (cached !== undefined) return cached;
+
+  const mod = loadLocalPost(slug, baseLocale);
+  if (!mod) return '';
+  const html = renderToStaticMarkup(createElement(mod.default));
+  const text = html
+    .replace(
+      /<h([1-6])[^>]*>/gi,
+      (_, level) => `\n${'#'.repeat(Number(level))} `
+    )
+    .replace(/<li[^>]*>/gi, '\n- ')
+    .replace(/<\/(p|h[1-6]|li|blockquote|pre|div)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  localBodyCache.set(slug, text);
+  return text;
+}
+
 const STATIC_PAGES: { path: string; title: string; description: string }[] = [
-  { path: '', title: 'Home', description: 'AI video generator landing page' },
+  {
+    path: '',
+    title: 'Home',
+    description:
+      'Huss Huss Huss AI video generator — one photo to a 15-second vertical trend video',
+  },
   {
     path: '/templates',
-    title: 'Video templates',
-    description: 'Reusable 16:9 video templates with prompts and use cases',
+    title: 'Scenes',
+    description:
+      'Mall Strut and Gym Grind — 15-second 9:16 scenes for the Huss Huss Huss trend',
   },
   {
     path: '/pricing',
     title: 'Pricing',
-    description: 'Per-video pricing for AI video generation',
+    description: `Per-video pricing for Huss Huss Huss AI videos — $${videoSite.priceUsd}, one-time, no subscription`,
   },
 ];
 
@@ -37,7 +81,7 @@ export const Route = createFileRoute('/llms-full.txt')({
             (p) => `- [${p.title}](${app_url}${p.path}): ${p.description}`
           ),
           '',
-          '## Video Templates',
+          '## Scenes',
           '',
         ];
 
@@ -87,6 +131,9 @@ export const Route = createFileRoute('/llms-full.txt')({
                   if (detail?.content) {
                     lines.push(detail.content, '');
                   }
+                } else {
+                  const body = localPostBody(post.slug);
+                  if (body) lines.push(body, '');
                 }
 
                 lines.push('---', '');
@@ -101,7 +148,10 @@ export const Route = createFileRoute('/llms-full.txt')({
                 lines.push(`URL: ${app_url}/blog/${post.slug}`);
                 if (post.description)
                   lines.push(`Description: ${post.description}`);
-                lines.push('', '---', '');
+                lines.push('');
+                const body = localPostBody(post.slug);
+                if (body) lines.push(body, '');
+                lines.push('---', '');
               }
             }
           }

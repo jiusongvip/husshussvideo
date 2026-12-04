@@ -13,7 +13,7 @@ export const Route = createFileRoute('/pricing')({
     const locale = loaderData?.locale ?? 'en';
     return {
       meta: videoSeoMeta({
-        title: `${videoSite.seo.pricingTitle} | ${videoSite.brandName}`,
+        title: videoSite.seo.pricingTitle,
         description: videoSite.seo.pricingDescription,
         path: '/pricing',
         locale,
@@ -26,9 +26,9 @@ export const Route = createFileRoute('/pricing')({
 
 function PricingPage() {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="huss-page dark bg-huss-ink font-body text-huss-paper flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <Pricing />
       </main>
       <Footer />

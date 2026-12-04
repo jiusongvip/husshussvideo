@@ -9,6 +9,17 @@
 :root {
   --font-sans: 'Inter Variable', 'Inter', sans-serif;
   --font-serif-display: 'Libre Baskerville', serif;
+  /* HUSS HUSS HUSS marketing surfaces: poster type + a grotesque body. */
+  --font-display: 'Anton', 'Arial Black', 'Arial Narrow', sans-serif;
+  --font-body:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter Variable',
+    'Inter', sans-serif;
+  --huss-ink: #0a0a0a;
+  --huss-paper: #f4f2ea;
+  --huss-lime: #ccff00;
+  --huss-pink: #ff4fa3;
+  --huss-dim: #8c8c84;
+  --huss-line: rgba(244, 242, 234, 0.14);
 }
 
 @theme inline {
@@ -51,6 +62,14 @@
   --font-sans:
     var(--font-sans), -apple-system, 'system-ui', 'Segoe UI', Helvetica, Arial,
     sans-serif;
+  --font-display: var(--font-display), 'Arial Black', sans-serif;
+  --font-body: var(--font-body), 'Inter Variable', sans-serif;
+  --color-huss-ink: var(--huss-ink);
+  --color-huss-paper: var(--huss-paper);
+  --color-huss-lime: var(--huss-lime);
+  --color-huss-pink: var(--huss-pink);
+  --color-huss-dim: var(--huss-dim);
+  --color-huss-line: var(--huss-line);
   /* CJK serif glyphs use locally-installed fonts — a Chinese serif webfont
      ships 300+ @font-face subsets (~100KB render-blocking CSS on every page)
      and is not worth it for headings. */
@@ -385,5 +404,118 @@
     [data-sonner-toast][data-type='warning']
     [data-icon] {
     color: oklch(0.7 0.16 70);
+  }
+}
+
+/* ── HUSS HUSS HUSS marketing system ──────────────────────────────────────
+   Poster type, ticker bands, grain and grid textures used by the public
+   video pages. Everything is scoped under .huss-page so the dashboard keeps
+   its own look. */
+@keyframes huss-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes huss-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes huss-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@layer utilities {
+  .huss-page ::selection {
+    background: var(--huss-lime);
+    color: var(--huss-ink);
+  }
+
+  /* The default ring is a low-contrast gray on the ink surfaces. */
+  .huss-page
+    :where(
+      a,
+      button,
+      [role='button'],
+      input,
+      textarea,
+      select,
+      summary
+    ):focus-visible {
+    outline: 2px solid var(--huss-lime);
+    outline-offset: 2px;
+  }
+
+  .huss-grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .huss-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  .huss-grid {
+    background-image:
+      linear-gradient(to right, var(--huss-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--huss-line) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .huss-dots {
+    background-image: radial-gradient(var(--huss-line) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .huss-text-stroke {
+    -webkit-text-stroke: 2px var(--huss-lime);
+    color: transparent;
+  }
+
+  .huss-text-stroke-paper {
+    -webkit-text-stroke: 1.5px var(--huss-paper);
+    color: transparent;
+  }
+
+  .huss-text-stroke-ink {
+    -webkit-text-stroke: 2px var(--huss-ink);
+    color: transparent;
+  }
+
+  .animate-huss-marquee {
+    animation: huss-marquee 30s linear infinite;
+  }
+  .animate-huss-rise {
+    animation: huss-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-huss-blink {
+    animation: huss-blink 1.6s steps(2, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-huss-marquee,
+    .animate-huss-rise,
+    .animate-huss-blink {
+      animation: none !important;
+    }
   }
 }

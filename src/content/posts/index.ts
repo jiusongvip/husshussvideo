@@ -12,8 +12,9 @@ import { baseLocale } from '@/paraglide/runtime.js';
  * local posts via the pure helpers below.
  */
 export const BLOG_POST_SLUGS = [
-  'what-is-shipany',
-  'blocks-vs-components',
+  'what-is-huss-huss-huss',
+  'how-to-make-huss-huss-huss-video',
+  'huss-huss-huss-video-ideas-captions',
 ] as const;
 
 export type BlogPostMeta = {

@@ -14,7 +14,7 @@ import { PaymentInterval, PaymentType } from '@/core/payment/types';
  * Price of one video in USD. The single source for both the displayed copy
  * (src/content/video/config.ts) and the checkout catalog below.
  */
-export const VIDEO_PRICE_USD = 4.99;
+export const VIDEO_PRICE_USD = 7.99;
 
 export type PricingPlanInfo = {
   name: string;
@@ -60,9 +60,10 @@ export const pricingCatalog: Record<string, PricingProduct> = {
    */
   video_single: {
     productId: 'video_single',
-    productName: 'AI Video',
+    productName: 'Huss Huss Huss Video',
     planName: '1 Video',
-    description: 'One AI video — choose any template, 16:9 or 9:16.',
+    description:
+      'One 15-second Huss Huss Huss video — pick any scene, 9:16, original sound.',
     type: PaymentType.ONE_TIME,
     priceInCents: Math.round(VIDEO_PRICE_USD * 100),
     currency: 'usd',
@@ -210,6 +211,24 @@ export const pricingCatalog: Record<string, PricingProduct> = {
 export function getPricingProduct(productId: string): PricingProduct | null {
   if (!productId) return null;
   return pricingCatalog[productId] ?? null;
+}
+
+/**
+ * The only products the generic checkout may sell on this deployment.
+ *
+ * One credit equals one video, so a leftover subscription/lifetime product
+ * (e.g. 5,000 credits for $9) would mint thousands of videos. Those demo
+ * products stay in the catalog for the template's redeem-code tests, but the
+ * HTTP checkout must never accept them.
+ */
+export function isVideoCheckoutProduct(productId: string): boolean {
+  const product = getPricingProduct(productId);
+  return (
+    !!product &&
+    product.type === PaymentType.ONE_TIME &&
+    product.kind !== 'guest_post' &&
+    product.productId.startsWith('video_')
+  );
 }
 
 export function listPricingProducts(): PricingProduct[] {

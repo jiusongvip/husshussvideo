@@ -26,10 +26,20 @@ const isExternalHref = (href: string) => /^https?:\/\//.test(href);
 export function SiteHeader({
   navLinks,
   brandName,
+  brandClassName,
+  cta,
+  showLocaleSelector = true,
+  showThemeToggle = true,
 }: {
   navLinks?: NavLink[];
   /** Brand shown top-left; falls back to the app name. */
   brandName?: string;
+  /** Override the brand typography (e.g. a display wordmark). */
+  brandClassName?: string;
+  /** Primary header action; defaults to the app's Get started link. */
+  cta?: { href: string; label: string };
+  showLocaleSelector?: boolean;
+  showThemeToggle?: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
@@ -37,10 +47,12 @@ export function SiteHeader({
 
   return (
     <header className="bg-background/80 sticky top-0 z-50 w-full backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Brand */}
         <Link href="/" className="flex items-center">
-          <span className="font-serif text-lg italic">
+          <span
+            className={cn('text-lg', brandClassName ?? 'font-serif italic')}
+          >
             {brandName || envConfigs.app_name}
           </span>
         </Link>
@@ -73,8 +85,8 @@ export function SiteHeader({
 
         {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <LocaleSelector />
-          <ThemeToggle />
+          {showLocaleSelector ? <LocaleSelector /> : null}
+          {showThemeToggle ? <ThemeToggle /> : null}
           {user ? (
             <SiteUserMenu
               name={user.name || 'User'}
@@ -82,8 +94,11 @@ export function SiteHeader({
               image={user.image}
             />
           ) : (
-            <Link href="/settings" className={cn(buttonVariants(), 'gap-1.5')}>
-              {m['common.nav.get_started']()}
+            <Link
+              href={cta?.href ?? '/settings'}
+              className={cn(buttonVariants(), 'gap-1.5')}
+            >
+              {cta?.label ?? m['common.nav.get_started']()}
               <ArrowRight className="size-4" />
             </Link>
           )}
@@ -130,8 +145,8 @@ export function SiteHeader({
             )}
           </nav>
           <div className="border-border mt-3 flex items-center gap-2 border-t pt-3">
-            <LocaleSelector />
-            <ThemeToggle />
+            {showLocaleSelector ? <LocaleSelector /> : null}
+            {showThemeToggle ? <ThemeToggle /> : null}
             <div className="flex-1" />
             {user ? (
               <SiteUserMenu
@@ -141,11 +156,11 @@ export function SiteHeader({
               />
             ) : (
               <Link
-                href="/settings"
+                href={cta?.href ?? '/settings'}
                 className={cn(buttonVariants(), 'gap-1.5')}
                 onClick={() => setMobileOpen(false)}
               >
-                {m['common.nav.get_started']()}
+                {cta?.label ?? m['common.nav.get_started']()}
               </Link>
             )}
           </div>

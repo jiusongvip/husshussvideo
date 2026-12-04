@@ -91,6 +91,7 @@ export const Route = createFileRoute('/sitemap.xml')({
             path: '/blog',
             changeFrequency: 'daily',
             priority: 0.8,
+            alternates: videoSite.indexableLocales,
           });
 
           // Blog posts: db posts merged with local MDX posts.
@@ -112,6 +113,7 @@ export const Route = createFileRoute('/sitemap.xml')({
                 lastModified: post.createdAt,
                 changeFrequency: 'monthly',
                 priority: 0.6,
+                alternates: videoSite.indexableLocales,
               });
             }
           } catch {
@@ -122,6 +124,7 @@ export const Route = createFileRoute('/sitemap.xml')({
                 lastModified: post.createdAt,
                 changeFrequency: 'monthly',
                 priority: 0.6,
+                alternates: videoSite.indexableLocales,
               });
             }
           }

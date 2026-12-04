@@ -36,6 +36,7 @@ const { enforceMinIntervalRateLimit } = await import('../src/lib/rate-limit');
 const { PATCH: patchOrder } =
   await import('../src/server/admin/handlers/orders');
 const { isValidEmbedSetting } = await import('../src/lib/embed-ids');
+const { isVideoCheckoutProduct } = await import('../src/config/pricing');
 
 before(async () => {
   await db()
@@ -295,4 +296,13 @@ test('the Plausible script: any https host until PLAUSIBLE_SCRIPT_HOSTS restrict
   assert.equal(ok(self), true);
   assert.equal(ok('https://evil.example/x.js'), false);
   delete (globalThis as any).__CF_ENV__;
+});
+
+test('checkout only accepts one-time video products', () => {
+  assert.equal(isVideoCheckoutProduct('video_single'), true);
+  assert.equal(isVideoCheckoutProduct('starter_monthly'), false);
+  assert.equal(isVideoCheckoutProduct('pro_yearly'), false);
+  assert.equal(isVideoCheckoutProduct('enterprise_lifetime'), false);
+  assert.equal(isVideoCheckoutProduct('guest_post_standard'), false);
+  assert.equal(isVideoCheckoutProduct('unknown_product'), false);
 });

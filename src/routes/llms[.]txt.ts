@@ -7,16 +7,22 @@ import { videoSite } from '@/content/video/config';
 import { videoTemplates } from '@/content/video/templates';
 
 const STATIC_PAGES: { path: string; title: string; description: string }[] = [
-  { path: '', title: 'Home', description: 'AI video generator landing page' },
+  {
+    path: '',
+    title: 'Home',
+    description:
+      'Huss Huss Huss AI video generator — one photo to a 15-second vertical trend video',
+  },
   {
     path: '/templates',
-    title: 'Video templates',
-    description: 'Reusable 16:9 video templates with prompts and use cases',
+    title: 'Scenes',
+    description:
+      'Mall Strut and Gym Grind — 15-second 9:16 scenes for the Huss Huss Huss trend',
   },
   {
     path: '/pricing',
     title: 'Pricing',
-    description: 'Per-video pricing for AI video generation',
+    description: `Per-video pricing for Huss Huss Huss AI videos — $${videoSite.priceUsd}, one-time, no subscription`,
   },
 ];
 
@@ -37,7 +43,7 @@ export const Route = createFileRoute('/llms.txt')({
             (p) => `- [${p.title}](${app_url}${p.path}): ${p.description}`
           ),
           '',
-          '## Video Templates',
+          '## Scenes',
           '',
           ...videoTemplates.map(
             (t) =>

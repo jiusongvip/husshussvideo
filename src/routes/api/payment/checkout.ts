@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { resolveCharge } from '@/server/payment/charge';
 
 import { getAuth } from '@/core/auth';
-import { getPricingProduct } from '@/config/pricing';
+import { getPricingProduct, isVideoCheckoutProduct } from '@/config/pricing';
 import { getAllConfigs } from '@/modules/config/service';
 import { createCheckout } from '@/modules/payment/service';
 import { localizedPath } from '@/lib/locale-path';
@@ -61,8 +61,11 @@ async function POST({ request }: { request: Request }) {
     if (!product) {
       return respErr('Unknown product');
     }
-    // Guest post packages are bought against an approved submission only.
-    if (product.kind === 'guest_post') {
+    // Guest post packages are bought against an approved submission only,
+    // and this deployment sells videos only. Rejecting anything else here
+    // stops a crafted request from buying a demo plan with thousands of
+    // credits (one credit = one video).
+    if (!isVideoCheckoutProduct(product_id)) {
       return respErr('Unknown product');
     }
 
